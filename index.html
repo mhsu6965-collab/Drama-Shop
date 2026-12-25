@@ -9,6 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <link rel="icon" href="data:,">
 <title>ဒရာမာ ဆိုင် — Telegram Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
   color-scheme:light dark;
@@ -727,9 +728,9 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
 
         <button type="submit" class="big-btn" id="orderBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-          အော်ဒါတင်မည်
+          <span id="orderBtnLabel">Done — အော်ဒါတင်မည်</span>
         </button>
-        <p class="note" style="text-align:center;margin-top:12px">အော်ဒါတင်ပြီးနောက် ငွေချေအတည်ပြုပြီး Private Channel ထဲ ထည့်ပေးပါမည်။</p>
+        <p class="note" style="text-align:center;margin-top:12px">Done နှိပ်တာနဲ့ order က Bot chat ထဲ တန်းရောက်ပြီး ဒီစာမျက်နှာ ပိတ်သွားပါမည်။ Bot chat အောက်က 🎬 ဆိုင်ဖွင့်မယ် ခလုတ်ကနေ ဖွင့်ထားပါ။ ငွေလွှဲ Screenshot ပုံကို Bot chat မှာ ဆက်ပို့ပေးပါ — စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။</p>
       </form>
     </div>
   </div>
@@ -990,12 +991,13 @@ var DEFAULT_SETTINGS = {
   waveNum:"09452295368", waveName:"Nay Htet Lin", adminPin:"1234"
 };
 
-/* Telegram bridge — no external SDK script is loaded (so the page can be
-   published with a public link). If the host already provides
-   window.Telegram.WebApp we use it; otherwise, when Telegram launches
-   this page as a Mini App it passes tgWebAppData in the URL hash and
-   listens for web_app_* events, so we talk to it directly. Outside
-   Telegram both are absent and every tg use below is guarded. */
+/* Telegram bridge — the official telegram-web-app.js SDK is loaded in
+   <head>, so inside Telegram window.Telegram.WebApp is the real thing
+   (sendData / close talk straight to the client). If that script ever
+   fails to load, Telegram still passes tgWebAppData in the URL hash and
+   listens for web_app_* events, so the fallback bridge below talks to
+   it directly. Outside Telegram initData is empty and every tg use
+   below is guarded by inTelegram. */
 function tgPostEvent(type, data){
   var payload = data ? JSON.stringify(data) : "";
   try{
@@ -1030,21 +1032,26 @@ function makeTelegramBridge(initData){
     themeParams: theme,
     ready: function(){ tgPostEvent("web_app_ready"); },
     expand: function(){ tgPostEvent("web_app_expand"); },
-    sendData: function(data){ tgPostEvent("web_app_data_send", { data: String(data) }); }
+    sendData: function(data){ tgPostEvent("web_app_data_send", { data: String(data) }); },
+    close: function(){ tgPostEvent("web_app_close"); },
+    openTelegramLink: function(url){
+      var path = String(url || "").replace(/^https?:\/\/t\.me/, "");
+      tgPostEvent("web_app_open_tg_link", { path_full: path });
+    }
   };
 }
 var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-if(!tg){
-  var tgHashData = "";
-  try{
-    (location.hash ? location.hash.slice(1) : "").split("&").forEach(function(part){
-      var eq = part.indexOf("=");
-      if(eq > 0 && part.slice(0, eq) === "tgWebAppData")
-        tgHashData = decodeURIComponent(part.slice(eq + 1));
-    });
-  }catch(e){}
-  if(tgHashData) tg = makeTelegramBridge(tgHashData);
-}
+var tgHashData = "";
+try{
+  (location.hash ? location.hash.slice(1) : "").split("&").forEach(function(part){
+    var eq = part.indexOf("=");
+    if(eq > 0 && part.slice(0, eq) === "tgWebAppData")
+      tgHashData = decodeURIComponent(part.slice(eq + 1));
+  });
+}catch(e){}
+/* SDK မတက်လာရင် (ဒါမှမဟုတ် initData မပါလာရင်) hash ထဲက data နဲ့
+   fallback bridge ကို သုံးတယ် — sendData/close အလုပ်လုပ်အောင်။ */
+if(tgHashData && (!tg || !tg.initData)) tg = makeTelegramBridge(tgHashData);
 var inTelegram = !!(tg && tg.initData && tg.initData.length > 0);
 
 function applyTheme(){
@@ -1056,7 +1063,7 @@ function applyTheme(){
   if(p.hint_color) r.setProperty("--muted", p.hint_color);
   if(p.section_separator_color) r.setProperty("--line", p.section_separator_color);
 }
-if(tg){
+if(inTelegram){
   try{ tg.ready(); tg.expand(); }catch(e){}
   applyTheme();
   if(tg.onEvent) tg.onEvent("themeChanged", applyTheme);
@@ -1226,7 +1233,7 @@ function toast(msg){
   clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("on"); }, 2600);
 }
 function haptic(kind){
-  try{ if(tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(kind||"light"); }catch(e){}
+  try{ if(inTelegram && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(kind||"light"); }catch(e){}
 }
 function copyText(text, okMsg){
   function done(){ toast(okMsg || "ကူးယူပြီးပြီ"); }
@@ -1644,18 +1651,23 @@ function watchMovie(id){
     document.querySelectorAll('[data-watch="' + p.id + '"]').forEach(function(b){
       b.disabled = true; b.textContent = "Bot က Video ပို့နေပြီ…";
     });
-    toast("ကြည့်ရန် တောင်းပြီးပြီ — Bot chat မှာ Video ရောက်လာမယ်");
     var payload = {
       type:"free_watch", movie_id:p.id, title:p.title,
       category:catLabel(p), episodes:p.episodes, tier:"free",
       requested_at:new Date().toISOString()
     };
-    /* toast မြင်ရအောင် ခဏစောင့်ပြီးမှ ပို့တယ် —
-       sendData ပို့တာနဲ့ Mini App ပိတ်ပြီး Bot chat ကို ပြန်ရောက်မယ် */
-    setTimeout(function(){
-      try{ tg.sendData(JSON.stringify(payload)); }
-      catch(e){ delete watchSending[p.id]; openWatchFallback(p); }
-    }, 700);
+    /* နှိပ်တာနဲ့ တန်းပို့၊ တန်းပိတ် — Bot chat မှာ Video ရောက်လာမယ်။
+       စာမျက်နှာ မပိတ်ဘဲ ကျန်နေရင် (close မလုပ်နိုင်ရင်) fallback ပြတယ်။ */
+    try{
+      tg.sendData(JSON.stringify(payload));
+      tg.close();
+      setTimeout(function(){
+        if(!watchSending[p.id]) return;
+        delete watchSending[p.id];
+        if(document.visibilityState === "visible") openWatchFallback(p);
+        else renderShop();
+      }, 3000);
+    }catch(e){ delete watchSending[p.id]; openWatchFallback(p); }
     return;
   }
   openWatchFallback(p);
@@ -1686,7 +1698,7 @@ function updateMainButton(){
   var mb = tg.MainButton;
   if($("adminView").classList.contains("on")){ mb.hide(); return; }
   if(openSheetId === "cartSheet" && cartCount() > 0){
-    mb.setText("အော်ဒါတင်မည် · " + fmt(cartTotal())); mb.show();
+    mb.setText("Done — အော်ဒါတင်မည် · " + fmt(cartTotal())); mb.show();
   }else if(!openSheetId && cartCount() > 0){
     mb.setText("ခြင်းတောင်း (" + cartCount() + ") · " + fmt(cartTotal())); mb.show();
   }else mb.hide();
@@ -1819,7 +1831,51 @@ function orderText(o){
     ? "ထည့်ထားသည်" : "မထည့်ရသေး"));
   return lines.join("\n");
 }
+/* sendData က 4096 bytes အထိပဲ ပို့လို့ရတယ် — Screenshot ပုံကို ချန်ပြီး
+   (ပုံကိုယ်တိုင်ကို customer က Bot chat ထဲ ဆက်ပို့ရမယ်) order အချက်အလက်ပဲ
+   ကျစ်ကျစ်လစ်လစ် ပို့တယ်။ ကားများလို့ ကြီးနေရင် title တွေ ဖြုတ်ပစ်တယ် —
+   Bot က movie id နဲ့ ကားကို သိပြီးသား။ */
+function orderWire(order){
+  var wire = {
+    type:"drama_order", code:order.code,
+    items:order.items.map(function(it){
+      return { id:it.id, title:it.title, episodes:it.episodes, price:it.price };
+    }),
+    total:order.total, currency:order.currency, payment:order.payment,
+    pay_to:order.pay_to, transaction_last4:order.transaction_last4,
+    payment_screenshot:{ attached:!!(order.payment_screenshot && order.payment_screenshot.attached) },
+    status:order.status, created_at:order.created_at
+  };
+  var json = JSON.stringify(wire);
+  var bytes = window.TextEncoder ? new TextEncoder().encode(json).length : json.length * 3;
+  if(bytes > 4000){
+    wire.items.forEach(function(it){ delete it.title; });
+    json = JSON.stringify(wire);
+  }
+  return json;
+}
+/* Telegram ပြင်ပက (browser ကနေ) ဖွင့်ထားရင် auto ပို့လို့ မရဘူး —
+   အဲဒီအခါမှပဲ ဒီ အကျဉ်းချုပ် sheet ကို ပြတယ်။ Telegram ထဲမှာတော့
+   Done နှိပ်တာနဲ့ တန်းပို့ တန်းပိတ်မို့ ဒီ sheet ကို လုံးဝ မပြဘူး။ */
+function showOrderSummary(order, autoFailed){
+  cart = {};
+  $("inTxn").value = "";
+  clearShot();
+  renderShop(); renderCart();
+  $("summaryNote").textContent = autoFailed
+    ? "Order ကို auto ပို့လို့ မရသေးပါ။ Bot chat အောက်က 🎬 ဆိုင်ဖွင့်မယ် ခလုတ်ကနေ ဆိုင်ကို ပြန်ဖွင့်ပြီး Done ပြန်နှိပ်ပါ — အဲဒီကနေ ဖွင့်မှ order က chat ထဲ တန်းရောက်ပါမည်။ ဒါမှမဟုတ် အောက်က အကျဉ်းချုပ်ကို ကူးပြီး ငွေလွှဲ Screenshot ပုံနဲ့အတူ @"
+      + botUsername() + " ဆီ ပို့ပေးပါ။"
+    : "Browser ကနေ ဖွင့်ထားလို့ order ကို auto မပို့နိုင်ပါ။ အောက်က အကျဉ်းချုပ်ကို ကူးပြီး ငွေလွှဲ Screenshot ပုံနဲ့အတူ @"
+      + botUsername() + " ဆီ ပို့ပေးပါ။ Telegram Bot chat အောက်က 🎬 ဆိုင်ဖွင့်မယ် ခလုတ်ကနေ ဖွင့်ပြီး တင်ရင်တော့ Done နှိပ်တာနဲ့ တန်းရောက်ပါမည်။";
+  $("summaryBox").textContent = lastOrderText;
+  var shotUrl = order.payment_screenshot && order.payment_screenshot.data_url;
+  $("summaryShot").hidden = !shotUrl;
+  if(shotUrl) $("summaryShotImg").src = shotUrl;
+  openSheet("summarySheet");
+}
+var orderSending = false;
 function submitOrder(){
+  if(orderSending) return;
   if(cartCount() === 0){ toast("ခြင်းတောင်း ဗလာဖြစ်နေပါတယ်"); return; }
   var txnOk = /^\d{4}$/.test(txnValue());
   var shotOk = !!paymentShot;
@@ -1835,29 +1891,43 @@ function submitOrder(){
   var order = buildOrder();
   lastOrderText = orderText(order);
   orders.unshift(order);
-
-  var sentToBot = false;
-  if(inTelegram){
-    /* sendData က စာသား အနည်းငယ်ပဲ ပို့လို့ရတယ် — ပုံကို ချန်ပြီး
-       screenshot ပါတယ်ဆိုတာနဲ့ Transaction ၄ လုံးပဲ ပို့တယ်။
-       ပုံကိုယ်တိုင်ကို Bot chat ထဲ ပို့ခိုင်းထားတယ် (summary မှာ ပြထားတယ်)။ */
-    var wire = JSON.parse(JSON.stringify(order));
-    if(wire.payment_screenshot) delete wire.payment_screenshot.data_url;
-    try{ tg.sendData(JSON.stringify(wire)); sentToBot = true; }catch(e){}
-  }
-  cart = {};
-  $("inTxn").value = "";
-  clearShot();
-  renderShop(); renderCart();
-  $("summaryNote").textContent = sentToBot
-    ? "order တင်ပြီးပါပြီ ✅ အော်ဒါကို @" + botUsername() + " ဆီ ပို့ပြီးပါပြီ။ ငွေလွှဲ Screenshot ပုံကိုလည်း @" + botUsername() + " chat ထဲ ပို့ပေးပါ — စစ်ပြီးရင် Channel Invite Link ပို့ပေးပါမည်။"
-    : "order တင်ပြီးပါပြီ ✅ အောက်က အကျဉ်းချုပ်ကို ကူးပြီး ငွေလွှဲ Screenshot ပုံနဲ့အတူ @" + botUsername() + " ဆီ ပို့ပေးပါ။";
-  $("summaryBox").textContent = lastOrderText;
-  var shotUrl = order.payment_screenshot && order.payment_screenshot.data_url;
-  $("summaryShot").hidden = !shotUrl;
-  if(shotUrl) $("summaryShotImg").src = shotUrl;
   haptic("medium");
-  openSheet("summarySheet");
+
+  if(inTelegram){
+    /* Done နှိပ်တာနဲ့ order ကို Bot chat ထဲ auto ပို့ပြီး
+       စာမျက်နှာကို တန်းပိတ်တယ် — ကူးယူစရာ ဘာမှ မလိုဘူး။
+       Bot က order ရတာနဲ့ chat ထဲမှာ အတည်ပြု စာပို့ပေးမယ်။ */
+    orderSending = true;
+    $("orderBtn").disabled = true;
+    $("orderBtnLabel").textContent = "Order ပို့နေပြီ…";
+    try{
+      tg.sendData(orderWire(order));
+      tg.close();
+    }catch(e){
+      orderSending = false;
+      $("orderBtn").disabled = false;
+      $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
+      showOrderSummary(order, true);
+      return;
+    }
+    /* စာမျက်နှာ မပိတ်ဘဲ ရှေ့မှာ ကျန်နေရင် order မပျောက်အောင်
+       အကျဉ်းချုပ် sheet ကို ပြပေးတယ်။ ပိတ်သွားပြီးသား (hidden) ဆိုရင်
+       order ရောက်ပြီးသားမို့ ခြင်းတောင်းရှင်းပြီး ဆိုင်ကို ပြန်ပြင်ထားတယ်။ */
+    setTimeout(function(){
+      if(!orderSending) return;
+      orderSending = false;
+      $("orderBtn").disabled = false;
+      $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
+      if(document.visibilityState === "visible"){
+        showOrderSummary(order, true);
+      }else{
+        cart = {}; $("inTxn").value = ""; clearShot();
+        renderShop(); renderCart(); closeSheets();
+      }
+    }, 3000);
+    return;
+  }
+  showOrderSummary(order);
 }
 $("orderForm").addEventListener("submit", function(e){ e.preventDefault(); submitOrder(); });
 $("copyOrderBtn").addEventListener("click", function(){ copyText(lastOrderText, "အော်ဒါ ကူးယူပြီးပြီ"); });
@@ -2414,7 +2484,7 @@ $("resetBtn").addEventListener("click", function(){
   toast("မူလစာရင်းသို့ ပြန်ရောက်ပြီ");
 });
 
-function fetchLiveCatalog(){ try{ fetch("catalog.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(data){ if(!data||!Array.isArray(data.movies))return; var changed=false; data.movies.forEach(function(m){ var p=byId(m.id); if(!p)return; if(m.price!=null&&p.price!==m.price){p.price=m.price;changed=true;} if(m.category){p.category=m.category;p.categories=[m.category];} if(m.title)p.title=m.title; }); if(typeof applyUrlPrices==="function")applyUrlPrices(); if(changed){renderShop();renderCart(); if(typeof renderAdmin==="function")renderAdmin();} }).catch(function(){}); }catch(e){} }
+function fetchLiveCatalog(){ try{ fetch("catalog.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(data){ if(!data||!Array.isArray(data.movies))return; var changed=false; data.movies.forEach(function(m){ var p=byId(m.id); if(!p)return; if(m.price!=null&&p.price!==m.price){p.price=m.price;changed=true;} if(m.category){p.category=m.category;p.categories=[m.category];} if(m.title)p.title=m.title; }); if(changed){renderShop();renderCart(); if(typeof renderAdmin==="function")renderAdmin();} }).catch(function(){}); }catch(e){} }
 /* ---------- init ---------- */
 applySettings();
 renderShop();
