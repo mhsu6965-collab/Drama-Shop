@@ -687,7 +687,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
 <!-- Order success sheet -->
 <section class="sheet center" id="summarySheet" aria-hidden="true" role="dialog" aria-label="အော်ဒါအကျဉ်းချုပ်">
   <div class="grab"></div>
-  <div class="sheet-head"><h2>အော်ဒါ ရရှိပါပြီ</h2><button class="x-btn" data-close aria-label="ပိတ်ရန်">✕</button></div>
+  <div class="sheet-head"><h2>order တင်ပြီးပါပြီ ✅</h2><button class="x-btn" data-close aria-label="ပိတ်ရန်">✕</button></div>
   <div class="sheet-body">
     <div class="success-mark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1630,8 +1630,8 @@ function submitOrder(){
   clearShot();
   renderShop(); renderCart();
   $("summaryNote").textContent = sentToBot
-    ? "အော်ဒါကို @" + botUsername() + " ဆီ ပို့ပြီးပါပြီ။ ငွေလွှဲ Screenshot ပုံကိုလည်း @" + botUsername() + " chat ထဲ ပို့ပေးပါ — စစ်ပြီးရင် Channel Invite Link ပို့ပေးပါမည်။"
-    : "အောက်က အကျဉ်းချုပ်ကို ကူးပြီး ငွေလွှဲ Screenshot ပုံနဲ့အတူ @" + botUsername() + " ဆီ ပို့ပေးပါ။";
+    ? "order တင်ပြီးပါပြီ ✅ အော်ဒါကို @" + botUsername() + " ဆီ ပို့ပြီးပါပြီ။ ငွေလွှဲ Screenshot ပုံကိုလည်း @" + botUsername() + " chat ထဲ ပို့ပေးပါ။"
+    : "order တင်ပြီးပါပြီ ✅ အောက်က အကျဉ်းချုပ်ကို ကူးပြီး ငွေလွှဲ Screenshot ပုံနဲ့အတူ @" + botUsername() + " ဆီ ပို့ပေးပါ။";
   $("summaryBox").textContent = lastOrderText;
   var shotUrl = order.payment_screenshot && order.payment_screenshot.data_url;
   $("summaryShot").hidden = !shotUrl;
