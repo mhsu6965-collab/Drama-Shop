@@ -178,7 +178,7 @@ footer .bot-link{font-size:inherit}
 .admin-link{color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:8px 14px}
 
 /* ============ bottom nav (mobile) ============ */
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(4,1fr);
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(3,1fr);
   background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);
   border-top:1px solid var(--line);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -284,6 +284,8 @@ footer .bot-link{font-size:inherit}
 .success-mark{width:62px;height:62px;margin:4px auto 14px;border-radius:999px;display:grid;place-items:center;
   background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
 .success-mark svg{width:30px;height:30px}
+
+.field input.pin-input{text-align:center;font-size:22px;font-weight:800;letter-spacing:8px}
 
 /* ============ admin panel ============ */
 .admin-view{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;display:none}
@@ -502,10 +504,6 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
       <div class="shop-sub"><span id="shopTagline">မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ</span><span class="sub-sep"> · </span><button type="button" class="bot-link" id="botLinkHead" title="Bot username ကူးရန်">@DramaEra_Bot</button></div>
     </div>
     <div class="head-spacer"></div>
-    <button class="head-btn admin" id="adminOpenBtn" aria-label="Admin panel ဖွင့်ရန်">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
-      <span class="lbl">Admin</span>
-    </button>
     <button class="head-btn" id="cartOpenBtn" aria-label="ခြင်းတောင်းဖွင့်ရန်">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.5a2 2 0 0 0 2 1.5h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
       <span class="lbl">ခြင်းတောင်း</span>
@@ -537,8 +535,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
   <section class="rows" id="grid" aria-live="polite"></section>
 
   <footer>
-    ငွေချေပြီးနောက် Private Channel Invite Link ကို <button type="button" class="bot-link" id="botLinkFoot" title="Bot username ကူးရန်">@DramaEra_Bot</button> ကနေ ပို့ပေးပါမည်။<br>
-    <button class="admin-link" id="adminLink">Admin Panel</button>
+    ငွေချေပြီးနောက် Private Channel Invite Link ကို <button type="button" class="bot-link" id="botLinkFoot" title="Bot username ကူးရန်">@DramaEra_Bot</button> ကနေ ပို့ပေးပါမည်။
   </footer>
 </main>
 
@@ -556,10 +553,6 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.5a2 2 0 0 0 2 1.5h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
     ခြင်းတောင်း
     <span class="badge" id="cartBadgeNav" hidden>0</span>
-  </button>
-  <button id="navAdmin">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 9v11"/></svg>
-    Admin
   </button>
 </nav>
 
@@ -633,6 +626,23 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
     <button class="big-btn" id="copyOrderBtn">အော်ဒါ ကူးယူမည်</button>
     <button type="button" class="ghost-btn" id="openBotBtn">@DramaEra_Bot ကူးမည်</button>
     <button class="ghost-btn" data-close>ဆိုင်သို့ ပြန်သွားမည်</button>
+  </div>
+</section>
+
+<!-- Admin PIN sheet (hidden entry: long-press shop name / ?admin=1) -->
+<section class="sheet center" id="pinSheet" aria-hidden="true" role="dialog" aria-label="Admin PIN">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>Admin PIN</h2><button class="x-btn" data-close aria-label="ပိတ်ရန်">✕</button></div>
+  <div class="sheet-body">
+    <form id="pinForm" novalidate>
+      <div class="field" id="fPin" style="margin-top:0">
+        <label for="pinInput">PIN ထည့်ပါ</label>
+        <input id="pinInput" class="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="••••">
+        <div class="err">PIN မှားနေပါတယ်။ နောက်တစ်ခါ စမ်းကြည့်ပါ။</div>
+      </div>
+      <button type="submit" class="big-btn">ဖွင့်မည်</button>
+      <button type="button" class="ghost-btn" data-close>ပယ်မည်</button>
+    </form>
   </div>
 </section>
 
@@ -771,6 +781,11 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
             <label for="sBot">Telegram Bot Username <small>(@ မပါဘဲ)</small></label>
             <input id="sBot" type="text" placeholder="DramaEra_Bot" autocapitalize="off" autocomplete="off">
           </div>
+          <div class="field" id="fSPin">
+            <label for="sAdminPin">Admin PIN <small>(ဂဏန်း ၄–၁၀ လုံး · Admin ဝင်တိုင်း ဒီ PIN လိုမည်)</small></label>
+            <input id="sAdminPin" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="1234">
+            <div class="err">PIN က ဂဏန်း ၄ လုံးကနေ ၁၀ လုံး ဖြစ်ရပါမည်။</div>
+          </div>
           <div class="form-2col">
             <div class="field">
               <label for="sKbzNum">KBZPay နံပါတ်</label>
@@ -843,7 +858,7 @@ var SAMPLE = [
 ];
 var DEFAULT_SETTINGS = {
   shopName:"ဒရာမာ ဆိုင်", tagline:"မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ",
-  bot:"DramaEra_Bot", kbzNum:"", kbzName:"", waveNum:"", waveName:""
+  bot:"DramaEra_Bot", kbzNum:"", kbzName:"", waveNum:"", waveName:"", adminPin:"1234"
 };
 
 /* Telegram bridge — no external SDK script is loaded (so the page can be
@@ -1212,7 +1227,7 @@ function openSheet(id){
   updateMainButton();
 }
 function closeSheets(keepOverlay){
-  ["detailSheet","cartSheet","summarySheet"].forEach(function(id){
+  ["detailSheet","cartSheet","summarySheet","pinSheet"].forEach(function(id){
     $(id).classList.remove("on"); $(id).setAttribute("aria-hidden", "true");
   });
   openSheetId = null;
@@ -1424,19 +1439,41 @@ function closeAdmin(){
   renderShop(); renderCart();
   updateMainButton();
 }
-$("adminOpenBtn").addEventListener("click", openAdmin);
-$("adminLink").addEventListener("click", openAdmin);
-$("navAdmin").addEventListener("click", openAdmin);
 $("adminBackBtn").addEventListener("click", closeAdmin);
-/* ဆိုင်နာမည်ကို ဖိထားရင် (long-press) Admin ပွင့်တယ် */
+/* Admin ကို customer မမြင်ရအောင် ဖျောက်ထားတယ် —
+   ဆိုင်နာမည်ကို ၂ စက္ကန့် ဖိထားမှ (ဒါမှမဟုတ် ?admin=1 နဲ့ ဖွင့်မှ)
+   PIN တောင်းပြီး မှန်မှ Admin Panel ပွင့်တယ်။ PIN ကို
+   ဆိုင်ဆက်တင်မှာ ပြောင်းနိုင်တယ် (ပုံမှန် 1234)။ */
+var adminUnlocked = false;
+function requestAdmin(){
+  if(adminUnlocked){ openAdmin(); return; }
+  $("pinInput").value = "";
+  $("fPin").classList.remove("bad");
+  openSheet("pinSheet");
+  setTimeout(function(){ $("pinInput").focus(); }, 350);
+}
+$("pinForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if($("pinInput").value.trim() === String(settings.adminPin || "1234")){
+    adminUnlocked = true;
+    closeSheets();
+    openAdmin();
+  }else{
+    $("fPin").classList.add("bad");
+    $("pinInput").value = "";
+    $("pinInput").focus();
+    haptic("medium");
+  }
+});
 (function(){
   var timer = null, el = $("shopTitle");
-  function start(){ timer = setTimeout(openAdmin, 700); }
+  function start(){ timer = setTimeout(requestAdmin, 2000); }
   function stop(){ clearTimeout(timer); }
   el.addEventListener("pointerdown", start);
   el.addEventListener("pointerup", stop);
   el.addEventListener("pointerleave", stop);
   el.addEventListener("pointercancel", stop);
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 })();
 
 function switchAdminTab(name){
@@ -1712,15 +1749,24 @@ function fillSettingsForm(){
   $("sKbzName").value = settings.kbzName || "";
   $("sWaveNum").value = settings.waveNum || "";
   $("sWaveName").value = settings.waveName || "";
+  $("sAdminPin").value = settings.adminPin || "1234";
 }
 $("settingsForm").addEventListener("submit", function(e){
   e.preventDefault();
+  var pin = $("sAdminPin").value.trim();
+  if(!/^\d{4,10}$/.test(pin)){
+    $("fSPin").classList.add("bad");
+    toast("Admin PIN က ဂဏန်း ၄–၁၀ လုံး ဖြစ်ရပါမည်");
+    return;
+  }
+  $("fSPin").classList.remove("bad");
   settings = {
     shopName:$("sShopName").value.trim() || DEFAULT_SETTINGS.shopName,
     tagline:$("sTagline").value.trim() || DEFAULT_SETTINGS.tagline,
     bot:$("sBot").value.trim().replace(/^@+/,"") || DEFAULT_SETTINGS.bot,
     kbzNum:$("sKbzNum").value.trim(), kbzName:$("sKbzName").value.trim(),
-    waveNum:$("sWaveNum").value.trim(), waveName:$("sWaveName").value.trim()
+    waveNum:$("sWaveNum").value.trim(), waveName:$("sWaveName").value.trim(),
+    adminPin:pin
   };
   applySettings(); renderPayInfo(); renderAdmin();
   toast("ဆက်တင် သိမ်းပြီးပြီ");
@@ -1800,7 +1846,7 @@ if(tg){
 renderShop();
 renderCart();
 renderPayInfo();
-if(/[?&]admin=1\b/.test(location.search)) openAdmin();
+if(/[?&]admin=1\b/.test(location.search)) requestAdmin();
 </script>
 </body>
 </html>
