@@ -496,7 +496,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
 .panel-card{padding:16px;border-radius:15px}
 .panel-card h3{font-size:14.5px}
 
-/* checkout: payment reminder + transaction + screenshot */
+/* checkout: payment reminder */
 .pay-reminder{margin-top:11px;display:flex;align-items:center;gap:10px;border-radius:12px;padding:11px 13px;
   background:color-mix(in srgb,var(--accent) 15%,var(--input));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
   font-size:13px;font-weight:700;line-height:1.7}
@@ -504,23 +504,6 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
 .pay-reminder b{color:var(--accent)}
 .pay-reminder .copy-btn{background:var(--accent);color:var(--accent-text)}
 .field input.txn-input{text-align:center;font-size:20px;font-weight:800;letter-spacing:10px}
-.upload-box{width:100%;border:1.5px dashed var(--line);border-radius:12px;background:var(--input);
-  padding:16px 12px;text-align:center;color:var(--muted);font-size:13px;font-weight:700;line-height:1.7;
-  display:flex;flex-direction:column;align-items:center;gap:4px}
-.upload-box svg{width:26px;height:26px;color:var(--accent)}
-.upload-box small{font-weight:500;font-size:11.5px}
-.field.bad .upload-box{border-color:var(--red)}
-.shot-preview{display:none;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;
-  background:var(--input);padding:10px}
-.shot-preview.on{display:flex}
-.shot-preview img{width:56px;height:72px;object-fit:cover;border-radius:9px;flex:none;background:var(--surface2)}
-.shot-preview .grow{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.6;word-break:break-all}
-.shot-preview .grow small{display:block;color:var(--green);font-weight:700}
-.shot-acts{display:flex;flex-direction:column;gap:6px;flex:none}
-.summary-shot{margin-top:12px}
-.summary-shot img{width:100%;max-height:320px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:var(--input)}
-.order-shot{margin-top:9px;max-width:180px;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid var(--line)}
-
 /* category tags on hero + inline price edit in admin */
 .hero-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
 .hero-tags span{background:rgba(6,7,12,.55);border:1px solid rgba(255,255,255,.28);
@@ -701,30 +684,11 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
           </div>
         </div>
 
-        <div class="field" id="fShot">
-          <label>ငွေလွှဲ Screenshot ပုံ</label>
-          <button type="button" class="upload-box" id="shotPickBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
-            Screenshot ပုံ ရွေးထည့်ပါ
-            <small>ငွေလွှဲပြီးကြောင်း ပြတဲ့ ပုံကို ထည့်ပေးပါ</small>
-          </button>
-          <div class="shot-preview" id="shotPreview">
-            <img id="shotImg" alt="ငွေလွှဲ Screenshot">
-            <div class="grow"><span id="shotName"></span><small>ပုံ ထည့်ပြီးပါပြီ</small></div>
-            <div class="shot-acts">
-              <button type="button" class="mini-btn" id="shotChangeBtn">ပြောင်းမည်</button>
-              <button type="button" class="mini-btn del" id="shotRemoveBtn">ဖယ်မည်</button>
-            </div>
-          </div>
-          <input type="file" id="shotFile" accept="image/*" hidden>
-          <div class="err">ငွေလွှဲ Screenshot ပုံ ထည့်ပေးပါ။</div>
-        </div>
-
         <button type="submit" class="big-btn" id="orderBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
           <span id="orderBtnLabel">Done — အော်ဒါတင်မည်</span>
         </button>
-        <p class="note" style="text-align:center;margin-top:12px">Done နှိပ်တာနဲ့ order + ငွေလွှဲ Screenshot ပုံ Bot ဆီ တန်းရောက်ပါမည် — ဆိုင်ကို ဘယ်ခလုတ်ကနေ ဖွင့်ဖွင့် ရပါတယ်။ စစ်ပြီးရင် Video တွေ Bot chat ထဲ ပို့ပေးပါမည်။</p>
+        <p class="note" style="text-align:center;margin-top:12px">Done နှိပ်တာနဲ့ Bot chat တန်းပွင့်ပါမည် — Bot chat မှာ ငွေလွှဲပြီး Screenshot ပို့ပေးပါ။ စစ်ပြီးရင် Video တွေ Bot chat ထဲ ပို့ပေးပါမည်။</p>
       </form>
     </div>
   </div>
@@ -740,11 +704,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
     </div>
     <p class="note" id="summaryNote" style="margin-top:0;text-align:center"></p>
     <div class="summary-box" id="summaryBox"></div>
-    <div class="summary-shot" id="summaryShot" hidden><img id="summaryShotImg" alt="ငွေလွှဲ Screenshot"></div>
-    <p class="note" id="summaryDiag" style="text-align:center;margin:10px 0 0" hidden></p>
-    <button type="button" class="big-btn" id="retryOrderBtn" hidden>အခု ထပ်ပို့မည်</button>
-    <a class="big-btn" id="sendOrderBotBtn" href="https://t.me/DramaEra_Bot" target="_blank" rel="noopener">Bot chat မှာ Order ပို့မည်</a>
-    <button class="ghost-btn" id="downloadShotBtn" hidden>ငွေလွှဲ Screenshot ပုံ Download လုပ်မည်</button>
+    <a class="big-btn" id="sendOrderBotBtn" href="https://t.me/DramaEra_Bot" target="_blank" rel="noopener">Bot chat ဖွင့်မည်</a>
     <button class="ghost-btn" id="copyOrderBtn">အော်ဒါ ကူးယူမည်</button>
     <button type="button" class="ghost-btn" id="openBotBtn">@DramaEra_Bot ကူးမည်</button>
     <button class="ghost-btn" data-close>ဆိုင်သို့ ပြန်သွားမည်</button>
@@ -925,7 +885,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
           <div class="field">
             <label for="sOrderEndpoint">Order Backend URL <small>(submitShopOrder · မရှိရင် ဗလာထားပါ)</small></label>
             <input id="sOrderEndpoint" type="url" placeholder="https://…/submitShopOrder" autocapitalize="off" autocomplete="off">
-            <p class="note" style="margin:6px 0 0">ဖြည့်ထားရင် order နဲ့ ငွေလွှဲ Screenshot ကို backend ကနေ admin နဲ့ buyer ရဲ့ Bot chat ဆီ တန်းပို့မည်။ ဗလာဆိုရင် Bot deep link နဲ့ order ကို auto ပို့ပြီး Screenshot ကို Bot chat မှာ ဆက်ပို့ရမည်။</p>
+            <p class="note" style="margin:6px 0 0">Order ကို backend ဆီ ပို့ပြီး Bot chat ကို တန်းဖွင့်ပေးမည်။ ငွေလွှဲ Screenshot ကို buyer က Bot chat မှာပဲ ပို့ရမည် — ဆိုင်ထဲမှာ တင်စရာ မလိုပါ။</p>
           </div>
           <div class="field" id="fSPin">
             <label for="sAdminPin">Admin PIN <small>(ဂဏန်း ၄–၁၀ လုံး · Admin ဝင်တိုင်း ဒီ PIN လိုမည်)</small></label>
@@ -1214,7 +1174,6 @@ var sortMode = "default";
 var openSheetId = null;
 var heroIdx = 0;
 var lastOrderText = "";
-var paymentShot = null;   /* {name, dataUrl} ငွေလွှဲ screenshot */
 
 var $ = function(id){ return document.getElementById(id); };
 function fmt(n){ return Number(n||0).toLocaleString("en-US") + " ကျပ်"; }
@@ -1739,50 +1698,6 @@ document.querySelectorAll('input[name="pay"]').forEach(function(r){
 });
 $("copyPaymentWord").addEventListener("click", function(){ copyText("Payment", "“Payment” ကူးယူပြီးပြီ"); });
 
-/* ---------- payment screenshot (order + screenshot only) ---------- */
-function renderShot(){
-  var has = !!paymentShot;
-  $("shotPickBtn").style.display = has ? "none" : "";
-  $("shotPreview").classList.toggle("on", has);
-  if(has){
-    $("shotImg").src = paymentShot.dataUrl;
-    $("shotName").textContent = paymentShot.name || "Screenshot";
-    $("fShot").classList.remove("bad");
-  }else{
-    $("shotImg").removeAttribute("src");
-    $("shotName").textContent = "";
-  }
-}
-function clearShot(){ paymentShot = null; $("shotFile").value = ""; renderShot(); }
-$("shotPickBtn").addEventListener("click", function(){ $("shotFile").click(); });
-$("shotChangeBtn").addEventListener("click", function(){ $("shotFile").click(); });
-$("shotRemoveBtn").addEventListener("click", clearShot);
-$("shotFile").addEventListener("change", function(e){
-  var f = e.target.files[0];
-  if(!f) return;
-  if(!/^image\//.test(f.type)){ toast("ပုံဖိုင်ပဲ ထည့်လို့ရပါတယ်"); e.target.value = ""; return; }
-  if(f.size > 20 * 1024 * 1024){ toast("ပုံက ကြီးလွန်းပါတယ် (20MB အောက် ထည့်ပါ)"); e.target.value = ""; return; }
-  var reader = new FileReader();
-  reader.onload = function(){
-    var img = new Image();
-    img.onload = function(){
-      /* ပုံကို လျှော့ပြီး သိမ်းတယ် — စာဖတ်လို့ရတဲ့ အရွယ်တော့ ထားတယ် */
-      var max = 800, w = img.naturalWidth, h = img.naturalHeight;
-      var scale = Math.min(1, max / Math.max(w, h));
-      var cv = document.createElement("canvas");
-      cv.width = Math.max(1, Math.round(w * scale));
-      cv.height = Math.max(1, Math.round(h * scale));
-      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-      paymentShot = { name:f.name, dataUrl:cv.toDataURL("image/jpeg", 0.65) };
-      renderShot(); haptic("light");
-    };
-    img.onerror = function(){ toast("ပုံ ဖွင့်လို့ မရပါ — တခြားပုံ စမ်းကြည့်ပါ"); };
-    img.src = reader.result;
-  };
-  reader.onerror = function(){ toast("ပုံ ဖတ်လို့ မရပါ"); };
-  reader.readAsDataURL(f);
-});
-
 /* ---------- order ---------- */
 function buildOrder(){
   var items = cartIds().map(function(id){
@@ -1801,9 +1716,6 @@ function buildOrder(){
     pay_to:{ number: pay === "KBZPay" ? settings.kbzNum : settings.waveNum,
              name:   pay === "KBZPay" ? settings.kbzName : settings.waveName },
     transaction_last4: "",
-    payment_screenshot: paymentShot
-      ? { attached:true, name:paymentShot.name, data_url:paymentShot.dataUrl }
-      : { attached:false },
     status:"pending", created_at:d.toISOString()
   };
 }
@@ -1818,33 +1730,23 @@ function orderText(o){
   lines.push("ငွေချေနည်း: " + o.payment
     + (o.pay_to && o.pay_to.number ? " (" + o.pay_to.number
        + (o.pay_to.name ? " · " + o.pay_to.name : "") + ")" : ""));
-  lines.push("ငွေလွှဲ Screenshot: " + (o.payment_screenshot && o.payment_screenshot.attached
-    ? "ထည့်ထားသည်" : "မထည့်ရသေး"));
+  lines.push("ငွေလွှဲပြီး Screenshot ကို Bot chat မှာ ပို့ပေးပါ။");
   return lines.join("\n");
 }
-/* Order payload — backend (submitShopOrder) ဆီ ပို့ရင် Screenshot ပုံ
-   data_url အပါ ပို့တယ် (backend က buyer + admin Bot chat ထဲ
-   sendPhoto နဲ့ ပို့ပေးရမယ်)။ sendData အတွက်ကတော့ 4096 bytes
-   ကန့်သတ်ချက်ကြောင့် ပုံကို ချန်ထားတယ်။ */
-function orderPayload(order, includeShot){
-  var wire = {
+/* Order payload — Screenshot မပါ (buyer က Bot chat မှာ ပို့မယ်)။ */
+function orderPayload(order){
+  return {
     type:"drama_order", code:order.code,
     items:order.items.map(function(it){
       return { id:it.id, title:it.title, episodes:it.episodes, price:it.price };
     }),
     total:order.total, currency:order.currency, payment:order.payment,
     pay_to:order.pay_to, transaction_last4:order.transaction_last4,
-    payment_screenshot:{ attached:!!(order.payment_screenshot && order.payment_screenshot.attached) },
     status:order.status, created_at:order.created_at
   };
-  if(includeShot && order.payment_screenshot && order.payment_screenshot.data_url){
-    wire.payment_screenshot.name = order.payment_screenshot.name || "payment.jpg";
-    wire.payment_screenshot.data_url = order.payment_screenshot.data_url;
-  }
-  return wire;
 }
 function orderWire(order){
-  var wire = orderPayload(order, false);
+  var wire = orderPayload(order);
   var json = JSON.stringify(wire);
   var bytes = window.TextEncoder ? new TextEncoder().encode(json).length : json.length * 3;
   if(bytes > 4000){
@@ -1854,36 +1756,17 @@ function orderWire(order){
   return json;
 }
 
-/* ---------- order delivery: ဘယ်ကနေ ဖွင့်ဖွင့် Bot ဆီ တန်းရောက်ရန် ----------
-   ပြဿနာ: Telegram sendData က Reply Keyboard ခလုတ်ကနေ ဖွင့်တဲ့
-   Mini App မှာပဲ Bot ဆီ ရောက်တယ်။ Menu button / Inline button /
-   link ကနေ ဖွင့်ရင် sendData က တိတ်တိတ်လေး ပျောက်ပြီး order
-   မရောက်ဘူး။ ဒါကြောင့် delivery ကို ဒီအတိုင်း လုပ်တယ် —
-   ၁) submitShopOrder backend endpoint ရှိရင် (Admin ဆက်တင် /
-      window.SHOP_ORDER_ENDPOINT / window.submitShopOrder) အဲဒီကို
-      POST ပို့တယ်: initData + order + Screenshot ပုံ အပါ။ Backend က
-      initData စစ်ပြီး admin ကို order အကြောင်းကြား၊ Screenshot ပုံကို
-      buyer Bot chat + admin chat ထဲ sendPhoto ပို့ပေးရမယ်။
-   ၂) instant-order-deep-link-v1: POST queued အောင်မြင်ပြီးမှသာ
-      order_ deep link ကို ဖွင့်တယ် —
+/* ---------- order delivery: Done နှိပ်တာနဲ့ Bot chat တန်းဖွင့် ----------
+   ဆိုင်ထဲမှာ Screenshot တင်စရာ မလိုတော့ဘူး — buyer က Bot chat မှာ
+   ငွေလွှဲပြီး Screenshot ပို့မယ်။ ဒါကြောင့် Done နှိပ်တာနဲ့
+   ၁) order ကို Worker backend ဆီ Screenshot မပါဘဲ fire-and-forget
+      POST ပို့တယ် (မစောင့်ဘူး၊ retry/pending မရှိဘူး)၊
+   ၂) order_ deep link ကို ချက်ချင်း ဖွင့်တယ် —
       https://t.me/DramaEra_Bot?start=order_<encoded>
-      နှိပ်တာနဲ့ Bot handler တန်းနိုးပြီး relay က သိမ်းထားတဲ့
-      Screenshot ပုံကို Bot chat ထဲ တန်းဆွဲပို့တယ် (စောင့်စရာ မလို)။
-      code အတူတူပဲ ပြန်သုံးပြီး backend က normalized code နဲ့
-      dedupe လုပ်လို့ order အသစ် ထပ်မဖြစ်ဘူး။
-      POST မအောင်မြင်သေးရင် deep link ကို ချက်ချင်း မဖွင့်ဘူး
-      (Screenshot မပါတဲ့ order ဖြစ်သွားလို့) — summary/retry ပြပြီး
-      backoff နဲ့ အလိုအလျောက် ထပ်ပို့တယ်။ Bot chat ခလုတ်ကို
-      နှိပ်ရင်လည်း POST အောင်မြင်အောင် စောင့်/ထပ်ပို့ပြီးမှသာ
-      deep link ဖွင့်တယ်။ ၂ မိနစ်ကျော် မရမှသာ deep link fallback:
-      https://t.me/DramaEra_Bot?start=order_<encoded>
-      encoded = <ids base36, "-" ခံ>_<total>_<K|W>_<txn4>_<YYMMDDHHMMSS>
-      ဥပမာ order_1-2_3000_K_1234_261226100027 (start param 64 လုံး အတွင်း)
-      Bot က /start order_... ရတာနဲ့ buyer အတွက် order ဆောက်၊
-      admin panel ကို Approve/Reject နဲ့ အကြောင်းကြား၊ buyer ကို
-      ငွေလွှဲ Screenshot ပို့ခိုင်းပြီး ရလာတဲ့ပုံကို buyer chat မှာ
-      အတည်ပြုပြ + admin ဆီ forward လုပ်ပေးရမယ်။
-      ထပ်မရောက်အောင် buyer+txn4+stamp နဲ့ dedupe လုပ်ပါ။ */
+      Bot က ငွေလွှဲရန် အချက်အလက် + Screenshot ပို့ရန် ချက်ချင်း
+      ပြန်ပြောမယ်။ POST fail ဖြစ်ရင်လည်း deep link က order ကို
+      Bot ဆီ ရောက်စေတယ် (code တူရင် backend dedupe လုပ်တယ်)။
+      encoded = <ids base36, "-" ခံ>_<total>_<K|W>_0000_<YYMMDDHHMMSS> */
 function orderEndpoint(){
   if(typeof window.submitShopOrder === "function")
     return { fn: window.submitShopOrder };
@@ -1913,154 +1796,9 @@ function orderDeepLink(order){
   var param = orderStartParam(order);
   return param ? "https://t.me/" + botUsername() + "?start=" + param : null;
 }
-/* ---------- pending order: Screenshot ပုံ လုံးဝ မပျောက်အောင် ----------
-   ပြဿနာ (2026-12-26): Worker ဆီ POST က network/VPN/WebView ကြောင့်
-   ချက်ချင်း fail ဖြစ်ရင် deep-link order ပဲ Bot ဆီရောက်ပြီး Screenshot
-   ပုံက ပျောက်သွားတယ် (hasScreenshot=false)။ Mini App ပိတ်လိုက်ရင်လည်း
-   ပို့နေဆဲ fetch က ပြတ်သွားနိုင်တယ်။
-   ဖြေရှင်းနည်း: ပထမ POST မစခင် order payload အကုန် (Screenshot ပုံ
-   အပါ) ကို localStorage "dramaShopPendingOrderV1" ထဲ အရင်သိမ်းတယ်။
-   Worker က {ok:true, queued:true} ပြန်မှသာ ရှင်းတယ်။ မအောင်မြင်ရင်
-   pending ကျန်နေပြီး ဆိုင်ပြန်ဖွင့်ချိန် / page ပြန်ပေါ်ချိန် / လိုင်း
-   ပြန်ကောင်းချိန်မှာ အလိုအလျောက် ပြန်ပို့တယ် (Backend က code နဲ့
-   dedupe လုပ်ထားလို့ ထပ်ပို့တာ စိတ်ချရတယ်)။ */
-var PENDING_ORDER_KEY = "dramaShopPendingOrderV1";
-var orderPostInFlight = null, orderPostCode = "";
-/* နောက်ဆုံး POST error (HTTP status / error name ပဲ — payload မပါ)
-   summary မှာ စာသေးသေးနဲ့ ပြဖို့ */
-var lastPostError = "";
-function describePostError(err){
-  var m = String((err && err.message) || err || "");
-  var http = /HTTP\s+(\d{3})/.exec(m);
-  if(http) return "HTTP " + http[1];
-  if(/not queued/.test(m)) return "not-queued";
-  return (err && err.name) || "Error";
-}
-function persistPendingOrder(payload){
-  try{
-    localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
-      saved_at: new Date().toISOString(), payload: payload
-    }));
-    return true;
-  }catch(e){
-    /* quota ပြည့်တာ စသဖြင့် သိမ်းမရရင်လည်း POST ကို ဆက်ပို့တယ် —
-       သိမ်းမရတာနဲ့ order ကို မရပ်ဘူး */
-    return false;
-  }
-}
-function readPendingOrder(){
-  try{
-    var raw = localStorage.getItem(PENDING_ORDER_KEY);
-    if(!raw) return null;
-    var data = JSON.parse(raw);
-    var payload = (data && data.payload) ? data.payload : data;
-    return (payload && payload.code) ? payload : null;
-  }catch(e){ return null; }
-}
-function clearPendingOrder(code){
-  try{
-    var pending = readPendingOrder();
-    /* queued ဖြစ်တဲ့ order နဲ့ code တူမှသာ ရှင်းတယ် — နောက်မှ
-       ထပ်တင်ထားတဲ့ order အသစ်ရဲ့ pending ကို မဖျက်မိအောင် */
-    if(!code || (pending && pending.code === code))
-      localStorage.removeItem(PENDING_ORDER_KEY);
-  }catch(e){}
-}
-function hasPendingOrder(){ return !!readPendingOrder(); }
-function postPayloadToBackend(endpoint, payload){
-  if(orderPostInFlight){
-    if(orderPostCode === payload.code) return orderPostInFlight;
-    /* တခြား order ပို့နေဆဲဆိုရင် ပြီးမှသာ ဒီ order ကို ပို့တယ် */
-    return orderPostInFlight.catch(function(){}).then(function(){
-      return postPayloadToBackend(endpoint, payload);
-    });
-  }
-  function check(r){
-    /* Worker က queue ထဲ ရောက်ပြီလို့ အတည်ပြုမှသာ အောင်မြင်တယ် —
-       ok:true ပဲပါပြီး queued မပါရင် pending ကို မရှင်းဘူး */
-    if(r && r.ok === true && r.queued === true) return r;
-    throw new Error("submitShopOrder not queued");
-  }
-  var attempt = 0;
-  function tryOnce(){
-    attempt++;
-    var p;
-    if(endpoint.fn){
-      p = Promise.resolve().then(function(){ return endpoint.fn(payload); });
-    }else{
-      var body = JSON.stringify(payload);
-      var ctrl = ("AbortController" in window) ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 30000) : null;
-      var opts = {
-        method: "POST",
-        /* text/plain = simple request, CORS preflight မလိုဘူး —
-           Telegram WebView / VPN မှာ preflight ပိတ်ခံရရင် order ပျောက်တယ် */
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: body,
-        signal: ctrl ? ctrl.signal : undefined
-      };
-      /* keepalive: Mini App ပိတ်သွားလည်း request ဆက်သွားအောင်။
-         ဒါပေမဲ့ browser က keepalive body ကို 64KB ကန့်သတ်ထားလို့
-         Screenshot ပုံပါတဲ့ body ကြီးရင် keepalive ထည့်လိုက်တာနဲ့
-         fetch ကိုယ်တိုင် fail ဖြစ်မယ် — body သေးမှသာ ထည့်တယ်။
-         body ကြီးရင်လည်း pending သိမ်းထားပြီးသားမို့ ပြန်ပို့လို့ရတယ်။ */
-      if(body.length < 60000) opts.keepalive = true;
-      p = fetch(endpoint.url, opts).then(function(res){
-        if(timer) clearTimeout(timer);
-        if(!res.ok) throw new Error("submitShopOrder HTTP " + res.status);
-        return res.json();
-      }, function(err){
-        if(timer) clearTimeout(timer);
-        throw err;
-      });
-    }
-    return p.then(check).catch(function(err){
-      lastPostError = describePostError(err);
-      if(attempt < 5){
-        var wait = Math.min(800 * Math.pow(2, attempt - 1), 6000);
-        return new Promise(function(r){ setTimeout(r, wait); }).then(tryOnce);
-      }
-      throw err;
-    });
-  }
-  orderPostCode = payload.code;
-  orderPostInFlight = tryOnce().then(function(r){
-    orderPostInFlight = null; orderPostCode = "";
-    lastPostError = "";
-    clearPendingOrder(payload.code);
-    return r;
-  }, function(err){
-    orderPostInFlight = null; orderPostCode = "";
-    /* pending ကို မရှင်းဘူး — ဆိုင်ပြန်ဖွင့်/လိုင်းကောင်းရင် ပြန်ပို့မယ် */
-    throw err;
-  });
-  return orderPostInFlight;
-}
-function retryPendingOrder(){
-  if(orderPostInFlight) return orderPostInFlight;
-  var payload = readPendingOrder();
-  if(!payload) return null;
-  var endpoint = orderEndpoint();
-  if(!endpoint) return null;
-  /* initData အဟောင်းက သက်တမ်းကုန်နိုင်လို့ အသစ်ရရင် လဲသုံးတယ် —
-     ဒါပေမဲ့ user တူမှသာ (တခြားသူ ဖွင့်မိရင် order မလွဲအောင်) */
-  var freshUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
-  if(tg && tg.initData &&
-     (!payload.user || !freshUser || String(payload.user.id) === String(freshUser.id))){
-    payload.initData = tg.initData;
-    if(freshUser) payload.user = freshUser;
-    persistPendingOrder(payload);
-  }
-  return postPayloadToBackend(endpoint, payload).then(function(){
-    toast("ယခင် order ရဲ့ ငွေလွှဲ Screenshot ပုံ ပို့ပြီးပါပြီ");
-  }, function(){
-    /* မအောင်မြင်သေးဘူး — pending ကျန်နေတယ်၊ နောက် trigger မှာ ပြန်စမ်းမယ် */
-  });
-}
-document.addEventListener("visibilitychange", function(){
-  if(document.visibilityState === "visible") retryPendingOrder();
-});
-window.addEventListener("online", function(){ retryPendingOrder(); });
+/* အဟောင်း pending (Screenshot ပါတဲ့) payload တွေ နောက်ထပ်
+   အလိုအလျောက် ပြန်မပို့အောင် ရှင်းပစ်တယ် */
+try{ localStorage.removeItem("dramaShopPendingOrderV1"); }catch(e){}
 function postOrderToBackend(endpoint, order){
   var payload = {
     type: "submitShopOrder",
@@ -2072,74 +1810,55 @@ function postOrderToBackend(endpoint, order){
     items: order.items.map(function(it){
       return { id:it.id, title:it.title, episodes:it.episodes, price:it.price };
     }),
-    order: orderPayload(order, false),
-    screenshot_data_url: (order.payment_screenshot && order.payment_screenshot.data_url) || null,
+    order: orderPayload(order),
     start_param: orderStartParam(order),
     created_at: order.created_at
   };
-  /* ပထမ POST မစခင် အရင်သိမ်းတယ် — POST fail ဖြစ်ဖြစ် App ပိတ်သွားသွား
-     Screenshot ပုံ မပျောက်ဘူး */
-  persistPendingOrder(payload);
-  return postPayloadToBackend(endpoint, payload);
+  /* fire-and-forget: Bot chat ဖွင့်တာကို မစောင့်စေဘူး။
+     fail ဖြစ်ရင် deep link ကပဲ order ကို Bot ဆီ ရောက်စေမယ်။ */
+  try{
+    if(endpoint.fn){
+      Promise.resolve().then(function(){ return endpoint.fn(payload); }).catch(function(){});
+    }else{
+      fetch(endpoint.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function(){});
+    }
+  }catch(e){}
 }
 
 /* Telegram ပြင်ပက (browser ကနေ) ဖွင့်ထားရင် auto ပို့လို့ မရဘူး —
    အဲဒီအခါမှပဲ ဒီ အကျဉ်းချုပ် sheet ကို ပြတယ်။ Telegram ထဲမှာတော့
    Done နှိပ်တာနဲ့ တန်းပို့ တန်းပိတ်မို့ ဒီ sheet ကို လုံးဝ မပြဘူး။ */
-var lastOrderShotUrl = "", lastOrderDeepLink = "", lastSummaryMode = "", lastSummaryOrder = null;
-function plainBotLink(){ return "https://t.me/" + botUsername(); }
-function updateSummaryDiag(){
-  var el = $("summaryDiag");
-  var show = !!lastPostError && lastSummaryMode !== "sent";
-  el.hidden = !show;
-  el.textContent = show ? "နောက်ဆုံး ပို့မှု အခြေအနေ: " + lastPostError : "";
-}
+var lastOrderDeepLink = "", lastSummaryMode = "", lastSummaryOrder = null;
 function showOrderSummary(order, mode){
   lastSummaryMode = mode;
   lastSummaryOrder = order;
-  if(mode === "sent"){ cart = {}; clearShot(); }
-  /* retrying/fallback ဆိုရင် cart + Screenshot ကို မရှင်းဘူး — pending
-     payload သိမ်းထားတဲ့အပြင် ဒီ session ထဲမှာလည်း ပုံ ကျန်နေအောင် */
+  cart = {};
   renderShop(); renderCart();
-  lastOrderShotUrl = (order.payment_screenshot && order.payment_screenshot.data_url) || "";
-  /* instant-order-deep-link-v1: mode အားလုံးမှာ order_ deep link —
-     sent ဆိုရင် နှိပ်တာနဲ့ Bot handler တန်းနိုးပြီး relay Screenshot
-     ပုံကို တန်းဆွဲပို့တယ်။ retrying ဆိုရင် ခလုတ်နှိပ်တဲ့အခါ POST
-     အောင်မြင်အောင် စောင့်/ထပ်ပို့ပြီးမှသာ ဒီ link ကို ဖွင့်တယ်
-     (click handler ကြည့်)။ code အတူတူမို့ backend dedupe က
-     order အသစ် ထပ်မဖြစ်အောင် တားတယ်။ */
   lastOrderDeepLink = orderDeepLink(order) || plainBotLink();
-  $("summaryNote").textContent = mode === "sent"
-    ? "Order ရောက်ပြီးပါပြီ။ အောက်က «Bot chat ဖွင့်ကြည့်မည်» ခလုတ်ကို နှိပ်တာနဲ့ order + ငွေလွှဲ Screenshot ပုံ Bot chat ထဲ တန်းပေါ်လာပါမည်။ စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။"
-    : mode === "retrying"
-    ? "Order ကို ပို့နေဆဲပါ — ငွေလွှဲ Screenshot ပုံ မရောက်သေးပါ။ အောက်က «Bot chat ဖွင့်ကြည့်မည်» ခလုတ်ကို နှိပ်ရင် ပို့တာ အောင်မြင်အောင် စောင့်ပြီး Bot chat ကို တန်းဖွင့်ပေးပါမည်။ ဆိုင်ကို ဒီအတိုင်း ဖွင့်ထားရင်လည်း အလိုအလျောက် ထပ်ပို့နေပါတယ်။"
-    : "အလိုအလျောက် ပို့တာ မအောင်မြင်သေးပါ — ငွေလွှဲ Screenshot ပုံ Bot ဆီ မရောက်သေးပါဘူး။"
-      + " အောက်က ခလုတ်ကို နှိပ်ရင် order အချက်အလက်ပဲ Bot chat ထဲ ရောက်မည်၊"
-      + " Screenshot ပုံကိုတော့ Bot chat မှာ ကိုယ်တိုင် ထပ်ပို့ပေးရပါမည်"
-      + " (ပုံကို ဒီကနေ Download လုပ်နိုင်ပါတယ်)။"
-      + " ဆိုင်ကို ပြန်ဖွင့်ရင်လည်း ပုံကို အလိုအလျောက် ပြန်ပို့ဖို့ စမ်းပေးပါမည်။"
-      + " စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။";
+  $("summaryNote").textContent =
+    "Order တင်ပြီးပါပြီ။ Bot chat မှာ ငွေလွှဲပြီး Screenshot ပို့ပေးပါ။"
+    + " စစ်ပြီးရင် Video တွေ Bot chat ထဲ ပို့ပေးပါမည်။";
   $("summaryBox").textContent = lastOrderText;
-  $("summaryShot").hidden = !lastOrderShotUrl;
-  if(lastOrderShotUrl) $("summaryShotImg").src = lastOrderShotUrl;
-  updateSummaryDiag();
   var sendBtn = $("sendOrderBotBtn");
   sendBtn.hidden = false;
   sendBtn.href = lastOrderDeepLink;
-  sendBtn.textContent = mode === "fallback" ? "Bot chat မှာ Order ပို့မည်" : "Bot chat ဖွင့်ကြည့်မည်";
-  $("retryOrderBtn").hidden = mode !== "retrying";
-  $("downloadShotBtn").hidden = !lastOrderShotUrl;
+  sendBtn.textContent = "Bot chat ဖွင့်မည်";
   openSheet("summarySheet");
 }
 var orderSending = false;
 var lastSubmittedSig = "", lastSubmittedOrder = null;
 var lastSubmittedAt = 0, lastSubmittedStatus = "";
 /* နောက်ဆုံး တင်ထားတဲ့ order ရဲ့ sig+code ကို localStorage မှာ
-   ၁၅ မိနစ် မှတ်ထားတယ် — Done ထပ်နှိပ်မိရင် / အောင်မြင်ပြီး cart
+   ၁၅ စက္ကန့် မှတ်ထားတယ် — Done ထပ်နှိပ်မိရင် / အောင်မြင်ပြီး cart
    ရှင်းသွားလို့ အတူတူ ပြန်ထည့်ပြီး ထပ်နှိပ်ရင် code အတူတူပဲ
    ပြန်သုံးတယ်၊ order အသစ် ထပ်မဖြစ်ဘူး။ */
 var LAST_SUBMITTED_KEY = "dramaShopLastSubmittedV1";
-var LAST_SUBMITTED_WINDOW_MS = 15 * 60 * 1000;
+var LAST_SUBMITTED_WINDOW_MS = 15 * 1000;
 function readLastSubmitted(){
   try{
     var d = JSON.parse(localStorage.getItem(LAST_SUBMITTED_KEY) || "null");
@@ -2160,105 +1879,18 @@ function markLastSubmittedStatus(order, status){
   if(lastSubmittedOrder && lastSubmittedOrder.code === order.code)
     lastSubmittedStatus = status;
 }
-function shotSigPart(){
-  if(!paymentShot) return "0";
-  var str = paymentShot.dataUrl, h = 5381;
-  for(var i = 0; i < str.length; i++)
-    h = (((h << 5) + h) + str.charCodeAt(i)) >>> 0;
-  return str.length + "-" + h.toString(36);
-}
-/* POST fail ပြီးရင် summary/retry state မှာ ၂ မိနစ်ကျော် backoff နဲ့
-   အလိုအလျောက် ထပ်ပို့တယ် (page မြင်နေသရွေ့)။ အဲဒါမှ မရမှ
-   deep-link fallback (Screenshot မပါဘူးလို့ အမှန်အတိုင်း ပြောပြီး)။ */
-var orderRetryToken = 0, orderRetryTimer = null, orderRetryNow = null;
-function stopOrderRetryLoop(){
-  orderRetryToken++;
-  if(orderRetryTimer){ clearTimeout(orderRetryTimer); orderRetryTimer = null; }
-  orderRetryNow = null;
-}
-function startOrderRetryLoop(order, endpoint){
-  stopOrderRetryLoop();
-  var token = orderRetryToken;
-  var deadline = Date.now() + 150000; /* ၂ မိနစ်ခွဲ */
-  var delay = 5000, attemptInFlight = false;
-  function schedule(ms){
-    if(token !== orderRetryToken) return;
-    if(orderRetryTimer) clearTimeout(orderRetryTimer);
-    orderRetryTimer = setTimeout(tick, ms);
-  }
-  function succeed(){
-    if(token !== orderRetryToken) return;
-    stopOrderRetryLoop();
-    markLastSubmittedStatus(order, "sent");
-    resetOrderBtn();
-    if(openSheetId === "summarySheet") showOrderSummary(order, "sent");
-    else{
-      cart = {}; clearShot(); renderShop(); renderCart();
-      toast("Order + ငွေလွှဲ Screenshot ပုံ ရောက်ပြီးပါပြီ");
-    }
-  }
-  function tick(){
-    if(token !== orderRetryToken) return;
-    if(document.visibilityState !== "visible"){
-      deadline += 5000; /* မမြင်ရတဲ့အချိန် မရေတွက်ဘူး */
-      schedule(5000);
-      return;
-    }
-    var pending = readPendingOrder();
-    if(!pending || pending.code !== order.code){ succeed(); return; }
-    if(Date.now() >= deadline){
-      stopOrderRetryLoop();
-      if(openSheetId === "summarySheet" && lastSummaryMode === "retrying"){
-        showOrderSummary(order, "fallback");
-        deliverViaDeepLink(order);
-      }else{
-        toast("Screenshot ပုံ မရောက်သေးပါ — ဆိုင်ပြန်ဖွင့်ရင် အလိုအလျောက် ပြန်ပို့မည်");
-      }
-      return;
-    }
-    if(attemptInFlight){ schedule(3000); return; }
-    attemptInFlight = true;
-    postOrderToBackend(endpoint, order).then(function(){
-      attemptInFlight = false;
-      succeed();
-    }, function(){
-      attemptInFlight = false;
-      if(token !== orderRetryToken) return;
-      updateSummaryDiag();
-      var wait = delay;
-      delay = Math.min(delay * 2, 30000);
-      var remaining = deadline - Date.now();
-      schedule(Math.max(1000, Math.min(wait, remaining)));
-    });
-  }
-  orderRetryNow = function(){
-    if(token !== orderRetryToken || attemptInFlight) return;
-    if(orderRetryTimer){ clearTimeout(orderRetryTimer); orderRetryTimer = null; }
-    tick();
-  };
-  schedule(delay);
-}
 function resetOrderBtn(){
   orderSending = false;
   $("orderBtn").disabled = false;
   $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
 }
 function clearAfterOrder(){
-  if(hasPendingOrder()){
-    /* Screenshot ပုံ မရောက်သေးဘူး — cart/ပုံကို မရှင်းဘဲ ထားတယ်၊
-       pending payload က ဆိုင်ပြန်ဖွင့်ရင် အလိုအလျောက် ပြန်ပို့မယ် */
-    renderShop(); renderCart(); closeSheets();
-    return;
-  }
-  cart = {}; clearShot();
-  /* lastSubmitted ကို မရှင်းဘူး — ၁၅ မိနစ်အတွင်း အတူတူ ပြန်တင်ရင်
-     code အတူတူ ပြန်သုံးပြီး order အသစ် မဖြစ်အောင် */
+  cart = {};
   renderShop(); renderCart(); closeSheets();
 }
 /* Deep link နဲ့ Bot chat ကို auto ဖွင့်တယ် — order က /start order_...
-   အဖြစ် Bot ဆီ တန်းရောက်တယ်။ Page က ရှေ့မှာ ကျန်နေသေးရင်
-   (browser tab / link မပွင့်ရင်) အကျဉ်းချုပ် sheet ပြပြီး
-   ခလုတ်တစ်ချက်နဲ့ ပို့နိုင်အောင် + Screenshot Download ပေးထားတယ်။ */
+   အဖြစ် Bot ဆီ တန်းရောက်တယ်။ Page ကျန်နေသေးရင် အကျဉ်းချုပ်
+   sheet ပြပြီး ခလုတ်တစ်ချက်နဲ့ Bot chat ဖွင့်နိုင်တယ်။ */
 function deliverViaDeepLink(order){
   var link = orderDeepLink(order);
   if(!link){  /* start param 64 လုံး မဆံ့ရင် နောက်ဆုံး sendData စမ်းတယ် */
@@ -2280,11 +1912,9 @@ function deliverViaDeepLink(order){
   }, 3000);
 }
 function openOrderBotChat(order){
-  /* instant-order-deep-link-v1: POST queued အောင်မြင်ပြီးသား order
-     အတွက် order_ deep link ကို တန်းဖွင့်တယ် — Bot handler တန်းနိုးပြီး
-     relay Screenshot ပုံကို chat ထဲ တန်းဆွဲပို့တယ်။ code အတူတူမို့
-     backend dedupe က order အသစ် ထပ်မဖြစ်အောင် တားတယ်။
-     Page ကျန်နေသေးရင် sent summary ပြတယ် (ခလုတ်က ဒီ link ပဲ)။ */
+  /* order_ deep link ကို ချက်ချင်း ဖွင့်တယ် — Bot က ငွေလွှဲရန်
+     အချက်အလက်နဲ့ Screenshot ပို့ရန် ချက်ချင်း ပြန်ပြောမယ်။
+     Page ကျန်နေသေးရင် success summary ပြတယ်။ */
   var link = orderDeepLink(order) || plainBotLink();
   if(inTelegram){
     openBotLink(link);
@@ -2299,20 +1929,11 @@ function openOrderBotChat(order){
 function submitOrder(){
   if(orderSending) return;
   if(cartCount() === 0){ toast("ခြင်းတောင်း ဗလာဖြစ်နေပါတယ်"); return; }
-  var shotOk = !!paymentShot;
-  $("fShot").classList.toggle("bad", !shotOk);
-  if(!shotOk){
-    toast("ငွေလွှဲ Screenshot ပုံ ထည့်ပေးပါ");
-    haptic("medium");
-    $("shotPickBtn").focus();
-    return;
-  }
-  /* cart + payment + Screenshot အတူတူပဲ ၁၅ မိနစ်အတွင်း ထပ်တင်ရင်
+  /* cart + payment အတူတူပဲ ၁၅ စက္ကန့်အတွင်း ထပ်တင်ရင်
      (Done ထပ်နှိပ် / အောင်မြင်ပြီး ပြန်ထည့်ပြီး ထပ်နှိပ်) order code
      အတူတူပဲ ပြန်သုံးတယ် — localStorage မှာ မှတ်ထားလို့ ဆိုင်
      ပြန်ဖွင့်ပြီးလည်း မှတ်မိတယ်။ */
-  var sig = cartIds().join(",") + "|" + cartTotal() + "|" + selectedPay()
-    + "|" + shotSigPart();
+  var sig = cartIds().join(",") + "|" + cartTotal() + "|" + selectedPay();
   var order, reusedStatus = "";
   var persisted = readLastSubmitted();
   if(sig === lastSubmittedSig && lastSubmittedOrder
@@ -2350,85 +1971,22 @@ function submitOrder(){
   $("orderBtnLabel").textContent = "Order ပို့နေပြီ…";
 
   var endpoint = orderEndpoint();
-  if(endpoint){
-    /* Backend ဆီ Screenshot ပုံအပါ တန်းပို့တယ် — queued အောင်မြင်
-       ပြီးမှသာ order_ deep link ကို တန်းဖွင့်တယ် (Bot handler
-       တန်းနိုးပြီး relay ပုံ တန်းပေါ်လာမှာ)။ မအောင်မြင်ရင် deep
-       link ချက်ချင်း မဖွင့်ဘူး — summary/retry ပြပြီး ၂ မိနစ်ကျော်
-       အလိုအလျောက် ထပ်ပို့တယ်။ */
-    postOrderToBackend(endpoint, order).then(function(){
-      stopOrderRetryLoop();
-      markLastSubmittedStatus(order, "sent");
-      resetOrderBtn();
-      openOrderBotChat(order);
-    }, function(){
-      resetOrderBtn();
-      haptic("medium");
-      showOrderSummary(order, "retrying");
-      startOrderRetryLoop(order, endpoint);
-    });
-    return;
-  }
-  deliverViaDeepLink(order);
+  if(endpoint) postOrderToBackend(endpoint, order);  /* မစောင့်ဘူး */
+  markLastSubmittedStatus(order, "sent");
+  resetOrderBtn();
+  openOrderBotChat(order);  /* Bot chat တန်းပွင့်မယ် */
 }
 $("orderForm").addEventListener("submit", function(e){ e.preventDefault(); submitOrder(); });
 $("copyOrderBtn").addEventListener("click", function(){ copyText(lastOrderText, "အော်ဒါ ကူးယူပြီးပြီ"); });
-$("retryOrderBtn").addEventListener("click", function(){
-  toast("Order ကို ထပ်ပို့နေပြီ…");
-  if(orderRetryNow) orderRetryNow();
-});
 var orderBotOpening = false;
 $("sendOrderBotBtn").addEventListener("click", function(e){
   var btn = this;
   var order = lastSummaryOrder;
-  var pending = readPendingOrder();
-  var needsPost = !!(order && pending && pending.code === order.code
-    && lastSummaryMode !== "fallback");
-  if(needsPost){
-    /* instant-order-deep-link-v1: POST မအောင်မြင်သေးဘဲ deep link
-       မဖွင့်ဘူး — အခု ထပ်ပို့ပြီး queued အောင်မြင်ပြီးမှသာ ဖွင့်တယ်။
-       ပို့နေဆဲ POST ရှိရင် အဲဒါကိုပဲ စောင့်တယ် (code အတူတူ)။ */
-    e.preventDefault();
-    if(orderBotOpening) return;
-    orderBotOpening = true;
-    btn.textContent = "Order ပို့နေပြီ — ခဏစောင့်ပါ…";
-    var endpoint = orderEndpoint();
-    var attempt = endpoint ? postOrderToBackend(endpoint, order)
-      : Promise.reject(new Error("no endpoint"));
-    attempt.then(function(){
-      orderBotOpening = false;
-      stopOrderRetryLoop();
-      markLastSubmittedStatus(order, "sent");
-      resetOrderBtn();
-      lastSummaryMode = "sent";
-      btn.href = orderDeepLink(order) || plainBotLink();
-      btn.textContent = "Bot chat ဖွင့်ကြည့်မည်";
-      openBotLink(btn.href);
-      /* link မပွင့်ဘဲ page ကျန်နေရင် sent summary ကို ပြန်ပြတယ် */
-      setTimeout(function(){
-        if(document.visibilityState === "visible"
-           && openSheetId === "summarySheet")
-          showOrderSummary(order, "sent");
-      }, 2500);
-    }, function(){
-      orderBotOpening = false;
-      btn.textContent = "Bot chat ဖွင့်ကြည့်မည်";
-      updateSummaryDiag();
-      toast("Order မရောက်သေးပါ — လိုင်းစစ်ပြီး ခလုတ်ကို ထပ်နှိပ်ပါ");
-      /* retry loop က ဆက်ပို့နေတယ် — မရှိတော့ရင် ပြန်စတယ် */
-      if(endpoint && !orderRetryNow) startOrderRetryLoop(order, endpoint);
-    });
-    return;
-  }
   if(!inTelegram) return;
   e.preventDefault();
   var url = order ? (orderDeepLink(order) || btn.href) : btn.href;
   btn.href = url;
   openBotLink(url);
-  /* openTelegramLink က တချို့ဖုန်းမှာ တိတ်တိတ်လေး မပွင့်ဘူး —
-     page က ရှေ့မှာ ကျန်နေသေးရင် နောက်တစ်လွှာ ထပ်စမ်းတယ်။
-     sent/retrying ဆိုရင် order_ deep link ကိုပဲ ထပ်စမ်းတယ်
-     (code အတူတူ၊ backend dedupe)။ */
   setTimeout(function(){
     if(document.visibilityState !== "visible") return;
     tgPostEvent("web_app_open_tg_link",
@@ -2436,23 +1994,9 @@ $("sendOrderBotBtn").addEventListener("click", function(e){
   }, 700);
   setTimeout(function(){
     if(document.visibilityState !== "visible") return;
-    if(lastSummaryMode === "sent" || lastSummaryMode === "retrying"){
-      tgPostEvent("web_app_open_tg_link",
-        { path_full: String(lastOrderDeepLink).replace(/^https?:\/\/t\.me\/?/, "") });
-    }else{
-      toast("Bot chat မပွင့်ရင် အော်ဒါကူးပြီး @"+botUsername()+" မှာ ပို့ပေးပါ");
-    }
+    toast("Bot chat မပွင့်ရင် အော်ဒါကူးပြီး @"+botUsername()+" မှာ ပို့ပေးပါ");
   }, 1600);
 });
-$("downloadShotBtn").addEventListener("click", function(){
-  if(!lastOrderShotUrl) return;
-  var a = document.createElement("a");
-  a.href = lastOrderShotUrl;
-  a.download = "payment-screenshot.jpg";
-  document.body.appendChild(a); a.click(); a.remove();
-  toast("Screenshot ပုံ Download လုပ်ပြီးပြီ — Bot chat မှာ ပို့ပေးပါ");
-});
-
 /* ---------- shop events ---------- */
 document.addEventListener("click", function(e){
   var t = e.target.closest("[data-add],[data-detail],[data-buynow],[data-watch],[data-preview],[data-tier],[data-tiertoggle],[data-rm],[data-cat],[data-herodot],[data-slide],[data-edit],[data-del],[data-star],[data-hide],[data-ostatus],[data-odel],[data-pricesave]");
@@ -2862,13 +2406,8 @@ function renderAdminOrders(){
       + esc(o.payment)
       + (o.pay_to && o.pay_to.number ? ' · ' + esc(o.pay_to.number) : "")
       + (o.transaction_last4 && o.transaction_last4 !== "0000" ? '\nTransaction No နောက်ဆုံး ၄ လုံး: ' + esc(o.transaction_last4) : "")
-      + '\nငွေလွှဲ Screenshot: '
-      + (o.payment_screenshot && o.payment_screenshot.attached ? "ထည့်ထားသည်" : "မပါ")
       + (when ? '\n' + esc(when) : "")
       + '</div>'
-      + (o.payment_screenshot && o.payment_screenshot.data_url
-          ? '<img class="order-shot" src="' + o.payment_screenshot.data_url + '" alt="ငွေလွှဲ Screenshot">'
-          : "")
       + '<div class="order-acts">'
       + '<button class="mini-btn' + (paid ? " paid" : "") + '" data-ostatus="' + esc(o.code) + '">'
       + (paid ? "စောင့်ဆိုင်းသို့ ပြန်ထား" : "ငွေချေပြီး မှတ်မည်") + '</button>'
@@ -3019,7 +2558,6 @@ renderShop();
 renderCart();
 renderPayInfo();
 fetchLiveCatalog();
-retryPendingOrder();
 </script>
 </body>
 </html>
