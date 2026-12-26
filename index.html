@@ -12,11 +12,11 @@
      "version" to the same new unique id, in the same commit. Open shops
      then reload themselves to ?v=<new id> (Telegram hash/initData kept),
      so buyers never need a manual refresh or cache clear. -->
-<meta name="build-id" content="20261226-153656-47132d">
+<meta name="build-id" content="20261226-155844-0cbee9">
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-153656-47132d";
+var BUILD_ID = "20261226-155844-0cbee9";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -1033,7 +1033,10 @@ var SAMPLE = [
     color:"#7a2e12", poster:POSTER_1, featured:true, badge:"", desc:"" },
   { id:2, title:"လက်ထပ်ပြီး ၃ လ ကွာရှင်းမယ်ဆိုတဲ့ ခင်ပွန်းက နောက်ဆုံးမှာ မလွှတ်နိုင်တော့ဘူး (စ/ဆုံး)",
     category:"အချစ်", categories:["အချစ်"], episodes:54, price:2000, oldPrice:0, tier:"premium",
-    color:"#5b2333", poster:POSTER_2, featured:true, badge:"", desc:"" }
+    color:"#5b2333", poster:POSTER_2, featured:true, badge:"", desc:"" },
+  { id:3, title:"အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး",
+    category:"အချစ်", categories:["အချစ်"], episodes:33, price:2000, oldPrice:0, tier:"premium",
+    color:"#23304d", poster:"", featured:true, badge:"", desc:"" }
 ];
 var DEFAULT_SETTINGS = {
   shopName:"ဒရာမာ ဆိုင်", tagline:"မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ",
@@ -1139,7 +1142,7 @@ var cart = {};           /* id -> 1 (တစ်ကား တစ်ခါပဲ) *
    ဒီဖုန်းမှာပဲ သက်ရောက်တယ်။
    CATALOG_VERSION တက်လာရင် (ကားအသစ် publish လုပ်ရင်)
    သိမ်းထားတဲ့ ဈေးတွေကို ကားအသစ်စာရင်းပေါ် ပြန်တင်ပေးတယ်။ */
-var CATALOG_VERSION = 4;
+var CATALOG_VERSION = 5;
 var STORE_KEY = "drama-shop-v1";
 function catsOf(p){
   var cats;
@@ -2700,7 +2703,22 @@ function applyLiveMovies(movies){
   var changed = false;
   movies.forEach(function(m){
     if(!m || skip[String(m.id)]) return;
-    var p = byId(m.id); if(!p) return;
+    var p = byId(m.id);
+    if(!p){
+      /* Worker catalog မှာ မှတ်ပုံတင်ထားတဲ့ ကားအသစ် (SAMPLE မှာ မပါသေးတာ)
+         ဆိုရင် ကျော်မသွားဘဲ စာရင်းထဲ တန်းထည့်ပေးတယ် — နောက်ကားအသစ်တွေ
+         publish ထပ်မလုပ်ဘဲ ဆိုင်မှာ အလိုအလျောက် ပေါ်လာအောင်။
+         poster မရှိသေးရင် gradient fallback + ခေါင်းစဉ်နဲ့ ပြတယ်။ */
+      if(m.id == null || !m.title) return;
+      catalog.push({ id:m.id, title:String(m.title),
+        category:m.category || "ဒရာမာ", categories:[m.category || "ဒရာမာ"],
+        episodes:Number(m.episodes) || 0,
+        price:Number(m.price) || 0, oldPrice:0,
+        tier:(m.tier === "free" ? "free" : "premium"),
+        color:"#23304d", poster:"", featured:true, badge:"", desc:"" });
+      changed = true;
+      return;
+    }
     if(m.price != null && Number(p.price) !== Number(m.price)){ p.price = Number(m.price); changed = true; }
     if(m.category && p.category !== m.category){ p.category = m.category; p.categories = [m.category]; changed = true; }
     if(m.title && p.title !== m.title){ p.title = m.title; changed = true; }
