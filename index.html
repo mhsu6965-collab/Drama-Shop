@@ -12,11 +12,11 @@
      "version" to the same new unique id, in the same commit. Open shops
      then reload themselves to ?v=<new id> (Telegram hash/initData kept),
      so buyers never need a manual refresh or cache clear. -->
-<meta name="build-id" content="20261226-171625-821419">
+<meta name="build-id" content="20261226-175606-b49080">
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-174629-ebfe5f";
+var BUILD_ID = "20261226-175606-b49080";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -669,6 +669,18 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
   font-size:13px;line-height:1.8;font-weight:600;margin-top:14px}
 .watch-note svg{width:20px;height:20px;flex:none;color:var(--free);margin-top:2px}
 .field.disabled-field{opacity:.45}
+
+/* Hero clean v2 (Yoon 2026-12-26): poster untouched, small buttons in bar below */
+.hero-slide{aspect-ratio:auto;display:flex;flex-direction:column;align-items:stretch;background:var(--surface,#17141f)}
+.hero-poster{position:relative;aspect-ratio:16/9;overflow:hidden;flex:none;background:#14101f}
+.hero-poster .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-poster .hero-tags{position:absolute;top:8px;left:8px;margin:0;z-index:2}
+.hero-poster .hero-tags span{padding:2px 8px;font-size:10px}
+.hero-slide .hero-in{padding:8px 10px;background:rgba(10,10,16,.92)}
+.hero-slide .hero-cta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0}
+.hero-slide .hero-price{font-size:13px;margin-right:auto;white-space:nowrap}
+.hero-slide .hero-cta .btn-accent,.hero-slide .hero-cta .btn-glass{font-size:11px;padding:5px 8px;min-height:30px;border-radius:8px;gap:4px;white-space:nowrap;line-height:1.4}
+.hero-slide .hero-cta svg{width:12px;height:12px;flex:none}
 </style>
 </head>
 <body>
@@ -1364,7 +1376,7 @@ function addBtnHTML(p, big){
   var inCart = !!cart[p.id];
   if(big){
     return '<button class="btn-accent' + (inCart ? " added" : "") + '" data-add="' + esc(p.id) + '">'
-      + (inCart ? ICON_CHECK + "ခြင်းထဲ ရှိပြီးသား" : ICON_CART + "ခြင်းထဲ ထည့်မည်") + '</button>';
+      + (inCart ? ICON_CHECK + "ထည့်ပြီး" : ICON_CART + "ခြင်းထဲထည့်") + '</button>';
   }
   return '<button class="add-btn' + (inCart ? " added" : "") + '" data-add="' + esc(p.id) + '">'
     + (inCart ? ICON_CHECK + "ထည့်ပြီး" : ICON_PLUS + "ထည့်မည်") + '</button>';
@@ -1392,13 +1404,12 @@ function renderHero(){
     '<div class="hero-track" id="heroTrack">'
     + list.map(function(p){
         return '<article class="hero-slide">'
+          + '<div class="hero-poster">'
           + (p.poster ? '<img class="hero-bg" src="' + esc(p.poster) + '" alt="' + esc(p.title) + '" onerror="this.remove()">' : "")
-          + '<div class="hero-shade"></div>'
+          +   '<div class="hero-tags"><span class="tier-' + (isFree(p) ? "free" : "premium") + '">'
+          +     tierName(p) + '</span></div></div>'
           + '<div class="hero-in">'
           +   '<h1 class="sr-only">' + esc(p.title) + '</h1>'
-          +   '<div class="hero-tags"><span class="tier-' + (isFree(p) ? "free" : "premium") + '">'
-          +     tierName(p) + '</span>' + catsOf(p).map(function(c){
-                return '<span>' + esc(c) + '</span>'; }).join("") + '</div>'
           +   '<div class="hero-cta"><div class="hero-price' + (isFree(p) ? " free-price" : "") + '">'
           +     (isFree(p) ? "Free · အခမဲ့" : fmt(p.price))
           +     (!isFree(p) && p.oldPrice > p.price ? '<small><s>' + fmt(p.oldPrice) + '</s></small>' : "")
