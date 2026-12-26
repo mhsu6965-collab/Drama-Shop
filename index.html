@@ -280,6 +280,7 @@ footer .bot-link{font-size:inherit}
 .big-btn{width:100%;background:var(--accent);color:var(--accent-text);font-weight:800;font-size:16px;
   border-radius:15px;padding:16px;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
 .big-btn svg{width:19px;height:19px}
+.big-btn[hidden],.ghost-btn[hidden]{display:none}
 .ghost-btn{width:100%;background:var(--surface2);font-weight:700;font-size:14.5px;border-radius:15px;
   padding:14px;margin-top:11px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--text)}
 .danger-btn{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
@@ -740,6 +741,8 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
     <p class="note" id="summaryNote" style="margin-top:0;text-align:center"></p>
     <div class="summary-box" id="summaryBox"></div>
     <div class="summary-shot" id="summaryShot" hidden><img id="summaryShotImg" alt="ငွေလွှဲ Screenshot"></div>
+    <p class="note" id="summaryDiag" style="text-align:center;margin:10px 0 0" hidden></p>
+    <button type="button" class="big-btn" id="retryOrderBtn" hidden>အခု ထပ်ပို့မည်</button>
     <a class="big-btn" id="sendOrderBotBtn" href="https://t.me/DramaEra_Bot" target="_blank" rel="noopener">Bot chat မှာ Order ပို့မည်</a>
     <button class="ghost-btn" id="downloadShotBtn" hidden>ငွေလွှဲ Screenshot ပုံ Download လုပ်မည်</button>
     <button class="ghost-btn" id="copyOrderBtn">အော်ဒါ ကူးယူမည်</button>
@@ -1861,7 +1864,13 @@ function orderWire(order){
       POST ပို့တယ်: initData + order + Screenshot ပုံ အပါ။ Backend က
       initData စစ်ပြီး admin ကို order အကြောင်းကြား၊ Screenshot ပုံကို
       buyer Bot chat + admin chat ထဲ sendPhoto ပို့ပေးရမယ်။
-   ၂) Endpoint မရှိရင် / မအောင်မြင်ရင် Bot deep link ကို auto ဖွင့်တယ်:
+   ၂) POST queued အောင်မြင်ရင် order_ deep link ကို လုံးဝ မဖွင့်ဘူး —
+      relay က Screenshot ပုံကို Bot chat ထဲ ပို့မှာမို့ plain Bot chat
+      (https://t.me/DramaEra_Bot) ပဲ ဖွင့်တယ်။ POST မအောင်မြင်ရင်လည်း
+      deep link ကို ချက်ချင်း မဖွင့်ဘူး (Screenshot မပါတဲ့ order +
+      "ပုံပို့ပါ" စာ ဖြစ်သွားလို့) — summary/retry ပြပြီး ၂ မိနစ်ကျော်
+      backoff နဲ့ အလိုအလျောက် ထပ်ပို့တယ်။ အဲဒါမှ မရမှသာ deep link
+      fallback:
       https://t.me/DramaEra_Bot?start=order_<encoded>
       encoded = <ids base36, "-" ခံ>_<total>_<K|W>_<txn4>_<YYMMDDHHMMSS>
       ဥပမာ order_1-2_3000_K_1234_261226100027 (start param 64 လုံး အတွင်း)
@@ -1912,6 +1921,16 @@ function orderDeepLink(order){
    dedupe လုပ်ထားလို့ ထပ်ပို့တာ စိတ်ချရတယ်)။ */
 var PENDING_ORDER_KEY = "dramaShopPendingOrderV1";
 var orderPostInFlight = null, orderPostCode = "";
+/* နောက်ဆုံး POST error (HTTP status / error name ပဲ — payload မပါ)
+   summary မှာ စာသေးသေးနဲ့ ပြဖို့ */
+var lastPostError = "";
+function describePostError(err){
+  var m = String((err && err.message) || err || "");
+  var http = /HTTP\s+(\d{3})/.exec(m);
+  if(http) return "HTTP " + http[1];
+  if(/not queued/.test(m)) return "not-queued";
+  return (err && err.name) || "Error";
+}
 function persistPendingOrder(payload){
   try{
     localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
@@ -1991,6 +2010,7 @@ function postPayloadToBackend(endpoint, payload){
       });
     }
     return p.then(check).catch(function(err){
+      lastPostError = describePostError(err);
       if(attempt < 5){
         var wait = Math.min(800 * Math.pow(2, attempt - 1), 6000);
         return new Promise(function(r){ setTimeout(r, wait); }).then(tryOnce);
@@ -2001,6 +2021,7 @@ function postPayloadToBackend(endpoint, payload){
   orderPostCode = payload.code;
   orderPostInFlight = tryOnce().then(function(r){
     orderPostInFlight = null; orderPostCode = "";
+    lastPostError = "";
     clearPendingOrder(payload.code);
     return r;
   }, function(err){
@@ -2060,33 +2081,156 @@ function postOrderToBackend(endpoint, order){
 /* Telegram ပြင်ပက (browser ကနေ) ဖွင့်ထားရင် auto ပို့လို့ မရဘူး —
    အဲဒီအခါမှပဲ ဒီ အကျဉ်းချုပ် sheet ကို ပြတယ်။ Telegram ထဲမှာတော့
    Done နှိပ်တာနဲ့ တန်းပို့ တန်းပိတ်မို့ ဒီ sheet ကို လုံးဝ မပြဘူး။ */
-var lastOrderShotUrl = "", lastOrderDeepLink = "", lastSummaryMode = "";
+var lastOrderShotUrl = "", lastOrderDeepLink = "", lastSummaryMode = "", lastSummaryOrder = null;
+function plainBotLink(){ return "https://t.me/" + botUsername(); }
+function updateSummaryDiag(){
+  var el = $("summaryDiag");
+  var show = !!lastPostError && lastSummaryMode !== "sent";
+  el.hidden = !show;
+  el.textContent = show ? "နောက်ဆုံး ပို့မှု အခြေအနေ: " + lastPostError : "";
+}
 function showOrderSummary(order, mode){
   lastSummaryMode = mode;
+  lastSummaryOrder = order;
   if(mode === "sent"){ cart = {}; clearShot(); }
-  /* fallback ဆိုရင် cart + Screenshot ကို မရှင်းဘူး — pending payload
-     သိမ်းထားတဲ့အပြင် ဒီ session ထဲမှာလည်း ပုံ ကျန်နေအောင် */
+  /* retrying/fallback ဆိုရင် cart + Screenshot ကို မရှင်းဘူး — pending
+     payload သိမ်းထားတဲ့အပြင် ဒီ session ထဲမှာလည်း ပုံ ကျန်နေအောင် */
   renderShop(); renderCart();
   lastOrderShotUrl = (order.payment_screenshot && order.payment_screenshot.data_url) || "";
-  lastOrderDeepLink = orderDeepLink(order) || ("https://t.me/" + botUsername());
+  /* sent = plain Bot chat ပဲ (order_ deep link လုံးဝ မဟုတ် — relay
+     Screenshot ပုံက chat ထဲ ပေါ်လာမှာ)။ fallback (၂ မိနစ်ကျော်
+     retry မအောင်မြင်မှ) = order_ deep link။ */
+  lastOrderDeepLink = mode === "fallback"
+    ? (orderDeepLink(order) || plainBotLink()) : plainBotLink();
   $("summaryNote").textContent = mode === "sent"
-    ? "Order ရောက်ပြီးပါပြီ။ Bot chat ဖွင့်ပြီး Start နှိပ်ပါ — order အချက်အလက် chat ထဲ တန်းပေါ်မည်၊ ငွေလွှဲ Screenshot ပုံက တစ်မိနစ်အတွင်း အဲဒီ chat ထဲ ရောက်လာမည်။ စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။"
-    : "Bot chat ပွင့်မလာရင် အောက်က ခလုတ်ကို နှိပ်ပါ — order က @" + botUsername()
-      + " ဆီ ရောက်ပါမည်။ ဒါပေမဲ့ ငွေလွှဲ Screenshot ပုံကတော့ အခုထိ မရောက်သေးပါဘူး —"
-      + " ဆိုင်ကို ပြန်ဖွင့်တဲ့အခါ ဒါမှမဟုတ် လိုင်းပြန်ကောင်းလာတဲ့အခါ ပုံကို အလိုအလျောက် ပြန်ပို့ပေးပါမည်။"
-      + " စိတ်ချချင်ရင် ပုံကို ဒီကနေ Download လုပ်ပြီး Bot chat မှာ ကိုယ်တိုင်လည်း ပို့နိုင်ပါတယ်။"
+    ? "Order ရောက်ပြီးပါပြီ။ ငွေလွှဲ Screenshot ပုံက Bot chat ထဲ တစ်မိနစ်အတွင်း ပေါ်လာပါမည်။ စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။"
+    : mode === "retrying"
+    ? "Order ကို ပို့နေဆဲပါ — ငွေလွှဲ Screenshot ပုံ မရောက်သေးပါ။ ဆိုင်ကို ဒီအတိုင်း ဖွင့်ထားပါ၊ အလိုအလျောက် ထပ်ပို့နေပါတယ်။ အောင်မြင်တာနဲ့ Screenshot ပုံက Bot chat ထဲ တစ်မိနစ်အတွင်း ပေါ်လာပါမည်။"
+    : "အလိုအလျောက် ပို့တာ မအောင်မြင်သေးပါ — ငွေလွှဲ Screenshot ပုံ Bot ဆီ မရောက်သေးပါဘူး။"
+      + " အောက်က ခလုတ်ကို နှိပ်ရင် order အချက်အလက်ပဲ Bot chat ထဲ ရောက်မည်၊"
+      + " Screenshot ပုံကိုတော့ Bot chat မှာ ကိုယ်တိုင် ထပ်ပို့ပေးရပါမည်"
+      + " (ပုံကို ဒီကနေ Download လုပ်နိုင်ပါတယ်)။"
+      + " ဆိုင်ကို ပြန်ဖွင့်ရင်လည်း ပုံကို အလိုအလျောက် ပြန်ပို့ဖို့ စမ်းပေးပါမည်။"
       + " စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။";
   $("summaryBox").textContent = lastOrderText;
   $("summaryShot").hidden = !lastOrderShotUrl;
   if(lastOrderShotUrl) $("summaryShotImg").src = lastOrderShotUrl;
+  updateSummaryDiag();
   var sendBtn = $("sendOrderBotBtn");
+  sendBtn.hidden = mode === "retrying";
   sendBtn.href = lastOrderDeepLink;
   sendBtn.textContent = mode === "sent" ? "Bot chat ဖွင့်ကြည့်မည်" : "Bot chat မှာ Order ပို့မည်";
+  $("retryOrderBtn").hidden = mode !== "retrying";
   $("downloadShotBtn").hidden = !lastOrderShotUrl;
   openSheet("summarySheet");
 }
 var orderSending = false;
 var lastSubmittedSig = "", lastSubmittedOrder = null;
+var lastSubmittedAt = 0, lastSubmittedStatus = "";
+/* နောက်ဆုံး တင်ထားတဲ့ order ရဲ့ sig+code ကို localStorage မှာ
+   ၁၅ မိနစ် မှတ်ထားတယ် — Done ထပ်နှိပ်မိရင် / အောင်မြင်ပြီး cart
+   ရှင်းသွားလို့ အတူတူ ပြန်ထည့်ပြီး ထပ်နှိပ်ရင် code အတူတူပဲ
+   ပြန်သုံးတယ်၊ order အသစ် ထပ်မဖြစ်ဘူး။ */
+var LAST_SUBMITTED_KEY = "dramaShopLastSubmittedV1";
+var LAST_SUBMITTED_WINDOW_MS = 15 * 60 * 1000;
+function readLastSubmitted(){
+  try{
+    var d = JSON.parse(localStorage.getItem(LAST_SUBMITTED_KEY) || "null");
+    return (d && d.sig && d.code && d.at) ? d : null;
+  }catch(e){ return null; }
+}
+function persistLastSubmitted(sig, code, status, at){
+  try{
+    localStorage.setItem(LAST_SUBMITTED_KEY, JSON.stringify({
+      sig:sig, code:code, status:status, at:at || Date.now()
+    }));
+  }catch(e){}
+}
+function markLastSubmittedStatus(order, status){
+  var d = readLastSubmitted();
+  if(d && d.code === order.code)
+    persistLastSubmitted(d.sig, d.code, status, d.at);
+  if(lastSubmittedOrder && lastSubmittedOrder.code === order.code)
+    lastSubmittedStatus = status;
+}
+function shotSigPart(){
+  if(!paymentShot) return "0";
+  var str = paymentShot.dataUrl, h = 5381;
+  for(var i = 0; i < str.length; i++)
+    h = (((h << 5) + h) + str.charCodeAt(i)) >>> 0;
+  return str.length + "-" + h.toString(36);
+}
+/* POST fail ပြီးရင် summary/retry state မှာ ၂ မိနစ်ကျော် backoff နဲ့
+   အလိုအလျောက် ထပ်ပို့တယ် (page မြင်နေသရွေ့)။ အဲဒါမှ မရမှ
+   deep-link fallback (Screenshot မပါဘူးလို့ အမှန်အတိုင်း ပြောပြီး)။ */
+var orderRetryToken = 0, orderRetryTimer = null, orderRetryNow = null;
+function stopOrderRetryLoop(){
+  orderRetryToken++;
+  if(orderRetryTimer){ clearTimeout(orderRetryTimer); orderRetryTimer = null; }
+  orderRetryNow = null;
+}
+function startOrderRetryLoop(order, endpoint){
+  stopOrderRetryLoop();
+  var token = orderRetryToken;
+  var deadline = Date.now() + 150000; /* ၂ မိနစ်ခွဲ */
+  var delay = 5000, attemptInFlight = false;
+  function schedule(ms){
+    if(token !== orderRetryToken) return;
+    if(orderRetryTimer) clearTimeout(orderRetryTimer);
+    orderRetryTimer = setTimeout(tick, ms);
+  }
+  function succeed(){
+    if(token !== orderRetryToken) return;
+    stopOrderRetryLoop();
+    markLastSubmittedStatus(order, "sent");
+    resetOrderBtn();
+    if(openSheetId === "summarySheet") showOrderSummary(order, "sent");
+    else{
+      cart = {}; clearShot(); renderShop(); renderCart();
+      toast("Order + ငွေလွှဲ Screenshot ပုံ ရောက်ပြီးပါပြီ");
+    }
+  }
+  function tick(){
+    if(token !== orderRetryToken) return;
+    if(document.visibilityState !== "visible"){
+      deadline += 5000; /* မမြင်ရတဲ့အချိန် မရေတွက်ဘူး */
+      schedule(5000);
+      return;
+    }
+    var pending = readPendingOrder();
+    if(!pending || pending.code !== order.code){ succeed(); return; }
+    if(Date.now() >= deadline){
+      stopOrderRetryLoop();
+      if(openSheetId === "summarySheet" && lastSummaryMode === "retrying"){
+        showOrderSummary(order, "fallback");
+        deliverViaDeepLink(order);
+      }else{
+        toast("Screenshot ပုံ မရောက်သေးပါ — ဆိုင်ပြန်ဖွင့်ရင် အလိုအလျောက် ပြန်ပို့မည်");
+      }
+      return;
+    }
+    if(attemptInFlight){ schedule(3000); return; }
+    attemptInFlight = true;
+    postOrderToBackend(endpoint, order).then(function(){
+      attemptInFlight = false;
+      succeed();
+    }, function(){
+      attemptInFlight = false;
+      if(token !== orderRetryToken) return;
+      updateSummaryDiag();
+      var wait = delay;
+      delay = Math.min(delay * 2, 30000);
+      var remaining = deadline - Date.now();
+      schedule(Math.max(1000, Math.min(wait, remaining)));
+    });
+  }
+  orderRetryNow = function(){
+    if(token !== orderRetryToken || attemptInFlight) return;
+    if(orderRetryTimer){ clearTimeout(orderRetryTimer); orderRetryTimer = null; }
+    tick();
+  };
+  schedule(delay);
+}
 function resetOrderBtn(){
   orderSending = false;
   $("orderBtn").disabled = false;
@@ -2100,7 +2244,8 @@ function clearAfterOrder(){
     return;
   }
   cart = {}; clearShot();
-  lastSubmittedSig = ""; lastSubmittedOrder = null;
+  /* lastSubmitted ကို မရှင်းဘူး — ၁၅ မိနစ်အတွင်း အတူတူ ပြန်တင်ရင်
+     code အတူတူ ပြန်သုံးပြီး order အသစ် မဖြစ်အောင် */
   renderShop(); renderCart(); closeSheets();
 }
 /* Deep link နဲ့ Bot chat ကို auto ဖွင့်တယ် — order က /start order_...
@@ -2127,6 +2272,20 @@ function deliverViaDeepLink(order){
     else clearAfterOrder();
   }, 3000);
 }
+function openPlainBotChat(order){
+  /* queued အောင်မြင်ပြီးသား — order_ deep link လုံးဝ မဖွင့်ဘူး။
+     plain Bot chat ပဲ ဖွင့်တယ်၊ relay Screenshot ပုံက အဲဒီ chat
+     ထဲ ပေါ်လာမှာ။ Page ကျန်နေသေးရင် sent summary ပြတယ်။ */
+  if(inTelegram){
+    openBotLink(plainBotLink());
+    setTimeout(function(){
+      if(document.visibilityState === "visible") showOrderSummary(order, "sent");
+      else clearAfterOrder();
+    }, 2500);
+  }else{
+    showOrderSummary(order, "sent");
+  }
+}
 function submitOrder(){
   if(orderSending) return;
   if(cartCount() === 0){ toast("ခြင်းတောင်း ဗလာဖြစ်နေပါတယ်"); return; }
@@ -2138,48 +2297,63 @@ function submitOrder(){
     $("shotPickBtn").focus();
     return;
   }
-  /* Bot chat ကနေ ပြန်လာပြီး Done ထပ်နှိပ်မိရင် order code အတူတူပဲ
-     ပြန်သုံးတယ် — Bot ဘက်က dedupe လုပ်လို့ရအောင်။ */
+  /* cart + payment + Screenshot အတူတူပဲ ၁၅ မိနစ်အတွင်း ထပ်တင်ရင်
+     (Done ထပ်နှိပ် / အောင်မြင်ပြီး ပြန်ထည့်ပြီး ထပ်နှိပ်) order code
+     အတူတူပဲ ပြန်သုံးတယ် — localStorage မှာ မှတ်ထားလို့ ဆိုင်
+     ပြန်ဖွင့်ပြီးလည်း မှတ်မိတယ်။ */
   var sig = cartIds().join(",") + "|" + cartTotal() + "|" + selectedPay()
-    + "|" + (paymentShot ? paymentShot.dataUrl.length : 0);
-  var order;
-  if(sig === lastSubmittedSig && lastSubmittedOrder){
+    + "|" + shotSigPart();
+  var order, reusedStatus = "";
+  var persisted = readLastSubmitted();
+  if(sig === lastSubmittedSig && lastSubmittedOrder
+     && Date.now() - lastSubmittedAt < LAST_SUBMITTED_WINDOW_MS){
     order = lastSubmittedOrder;
+    reusedStatus = lastSubmittedStatus;
+  }else if(persisted && persisted.sig === sig
+     && Date.now() - persisted.at < LAST_SUBMITTED_WINDOW_MS){
+    order = buildOrder();
+    order.code = persisted.code;
+    lastSubmittedSig = sig; lastSubmittedOrder = order;
+    lastSubmittedAt = persisted.at;
+    lastSubmittedStatus = persisted.status || "pending";
+    reusedStatus = lastSubmittedStatus;
+    if(!orders.some(function(o){ return o.code === order.code; }))
+      orders.unshift(order);
   }else{
     order = buildOrder();
     orders.unshift(order);
     lastSubmittedSig = sig; lastSubmittedOrder = order;
+    lastSubmittedAt = Date.now(); lastSubmittedStatus = "pending";
+    persistLastSubmitted(sig, order.code, "pending", lastSubmittedAt);
   }
   lastOrderText = orderText(order);
   haptic("medium");
+  if(reusedStatus === "sent"){
+    /* ဒီ order က queued ရောက်ပြီးသား — ထပ် POST မလုပ်ဘူး၊
+       order အသစ်လည်း မဖြစ်ဘူး။ plain Bot chat ပဲ ဖွင့်တယ်။ */
+    openPlainBotChat(order);
+    return;
+  }
   orderSending = true;
   $("orderBtn").disabled = true;
   $("orderBtnLabel").textContent = "Order ပို့နေပြီ…";
 
   var endpoint = orderEndpoint();
   if(endpoint){
-    /* Backend ရှိရင် Screenshot ပုံအပါ တန်းပို့တယ် — ပုံက buyer
-       Bot chat ထဲ ပေါ်လာမယ်။ မအောင်မြင်ရင် deep link နဲ့
-       auto ဆက်ပို့တယ်၊ order မပျောက်ဘူး။ */
+    /* Backend ဆီ Screenshot ပုံအပါ တန်းပို့တယ် — queued အောင်မြင်ရင်
+       plain Bot chat ပဲ ဖွင့်တယ် (relay ပုံက chat ထဲ ပေါ်လာမှာ)။
+       မအောင်မြင်ရင် deep link ချက်ချင်း မဖွင့်ဘူး — summary/retry
+       ပြပြီး ၂ မိနစ်ကျော် အလိုအလျောက် ထပ်ပို့တယ်။ */
     postOrderToBackend(endpoint, order).then(function(){
+      stopOrderRetryLoop();
+      markLastSubmittedStatus(order, "sent");
       resetOrderBtn();
-      if(inTelegram){
-        openBotLink(orderDeepLink(order) || ("https://t.me/" + botUsername()));
-        setTimeout(function(){
-          if(document.visibilityState === "visible") showOrderSummary(order, "sent");
-          else clearAfterOrder();
-        }, 2500);
-      }else{
-        showOrderSummary(order, "sent");
-      }
+      openPlainBotChat(order);
     }, function(){
-      /* Backend POST မအောင်မြင်ရင် dead-end မထားဘူး — deep link နဲ့
-         order ကို Bot ဆီ တန်းပို့တယ်။ Screenshot ပုံက pending payload
-         အဖြစ် သိမ်းထားပြီးသားမို့ ဆိုင်ပြန်ဖွင့်/လိုင်းကောင်းရင်
-         အလိုအလျောက် ပြန်ပို့မယ် — ပုံ ရောက်ပြီလို့ မပြောဘူး */
-      toast("Screenshot ပုံ မရောက်သေးပါ — ဆိုင်ပြန်ဖွင့်/လိုင်းကောင်းရင် အလိုအလျောက် ပြန်ပို့မည်");
+      resetOrderBtn();
       haptic("medium");
-      deliverViaDeepLink(order);
+      showOrderSummary(order, "retrying");
+      startOrderRetryLoop(order, endpoint);
     });
     return;
   }
@@ -2187,6 +2361,10 @@ function submitOrder(){
 }
 $("orderForm").addEventListener("submit", function(e){ e.preventDefault(); submitOrder(); });
 $("copyOrderBtn").addEventListener("click", function(){ copyText(lastOrderText, "အော်ဒါ ကူးယူပြီးပြီ"); });
+$("retryOrderBtn").addEventListener("click", function(){
+  toast("Order ကို ထပ်ပို့နေပြီ…");
+  if(orderRetryNow) orderRetryNow();
+});
 $("sendOrderBotBtn").addEventListener("click", function(e){
   if(!inTelegram) return;
   e.preventDefault();
@@ -2194,8 +2372,8 @@ $("sendOrderBotBtn").addEventListener("click", function(e){
   openBotLink(url);
   /* openTelegramLink က တချို့ဖုန်းမှာ တိတ်တိတ်လေး မပွင့်ဘူး —
      page က ရှေ့မှာ ကျန်နေသေးရင် နောက်တစ်လွှာ ထပ်စမ်းတယ်။
-     Order ရောက်ပြီးသား (sent) ဆိုရင် နောက်ဆုံးအဆင့်အဖြစ်
-     Mini App ကို ပိတ်လိုက်တယ် — Bot chat ထဲ တန်းပြန်ရောက်တယ်။ */
+     Order ရောက်ပြီးသား (sent) ဆိုရင် plain Bot chat link ကိုပဲ
+     ထပ်စမ်းတယ် — order_ deep link လုံးဝ မဟုတ်ဘူး။ */
   setTimeout(function(){
     if(document.visibilityState !== "visible") return;
     tgPostEvent("web_app_open_tg_link",
