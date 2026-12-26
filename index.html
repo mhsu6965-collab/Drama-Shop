@@ -730,7 +730,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
           <span id="orderBtnLabel">Done — အော်ဒါတင်မည်</span>
         </button>
-        <p class="note" style="text-align:center;margin-top:12px">Done နှိပ်တာနဲ့ order က Bot chat ထဲ တန်းရောက်ပြီး ဒီစာမျက်နှာ ပိတ်သွားပါမည်။ Bot chat အောက်က 🎬 ဆိုင်ဖွင့်မယ် ခလုတ်ကနေ ဖွင့်ထားပါ။ ငွေလွှဲ Screenshot ပုံကို Bot chat မှာ ဆက်ပို့ပေးပါ — စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။</p>
+        <p class="note" style="text-align:center;margin-top:12px">Done နှိပ်တာနဲ့ Bot chat ပွင့်လာပြီး order က Bot ဆီ တန်းရောက်ပါမည် — ဆိုင်ကို ဘယ်ခလုတ်ကနေ ဖွင့်ဖွင့် ရပါတယ် (Start ခလုတ် ပေါ်လာရင် နှိပ်ပေးပါ)။ ငွေလွှဲ Screenshot ပုံ Bot chat ထဲ မပေါ်သေးရင် အဲဒီ chat မှာ ဆက်ပို့ပေးပါ — စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။</p>
       </form>
     </div>
   </div>
@@ -739,7 +739,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
 <!-- Order success sheet -->
 <section class="sheet center" id="summarySheet" aria-hidden="true" role="dialog" aria-label="အော်ဒါအကျဉ်းချုပ်">
   <div class="grab"></div>
-  <div class="sheet-head"><h2>order တင်ပြီးပါပြီ ✅</h2><button class="x-btn" data-close aria-label="ပိတ်ရန်">✕</button></div>
+  <div class="sheet-head"><h2>အော်ဒါ အကျဉ်းချုပ်</h2><button class="x-btn" data-close aria-label="ပိတ်ရန်">✕</button></div>
   <div class="sheet-body">
     <div class="success-mark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -747,7 +747,9 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
     <p class="note" id="summaryNote" style="margin-top:0;text-align:center"></p>
     <div class="summary-box" id="summaryBox"></div>
     <div class="summary-shot" id="summaryShot" hidden><img id="summaryShotImg" alt="ငွေလွှဲ Screenshot"></div>
-    <button class="big-btn" id="copyOrderBtn">အော်ဒါ ကူးယူမည်</button>
+    <a class="big-btn" id="sendOrderBotBtn" href="https://t.me/DramaEra_Bot" target="_blank" rel="noopener">Bot chat မှာ Order ပို့မည်</a>
+    <button class="ghost-btn" id="downloadShotBtn" hidden>ငွေလွှဲ Screenshot ပုံ Download လုပ်မည်</button>
+    <button class="ghost-btn" id="copyOrderBtn">အော်ဒါ ကူးယူမည်</button>
     <button type="button" class="ghost-btn" id="openBotBtn">@DramaEra_Bot ကူးမည်</button>
     <button class="ghost-btn" data-close>ဆိုင်သို့ ပြန်သွားမည်</button>
   </div>
@@ -924,6 +926,11 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
             <label for="sBot">Telegram Bot Username <small>(@ မပါဘဲ)</small></label>
             <input id="sBot" type="text" placeholder="DramaEra_Bot" autocapitalize="off" autocomplete="off">
           </div>
+          <div class="field">
+            <label for="sOrderEndpoint">Order Backend URL <small>(submitShopOrder · မရှိရင် ဗလာထားပါ)</small></label>
+            <input id="sOrderEndpoint" type="url" placeholder="https://…/submitShopOrder" autocapitalize="off" autocomplete="off">
+            <p class="note" style="margin:6px 0 0">ဖြည့်ထားရင် order နဲ့ ငွေလွှဲ Screenshot ကို backend ကနေ admin နဲ့ buyer ရဲ့ Bot chat ဆီ တန်းပို့မည်။ ဗလာဆိုရင် Bot deep link နဲ့ order ကို auto ပို့ပြီး Screenshot ကို Bot chat မှာ ဆက်ပို့ရမည်။</p>
+          </div>
           <div class="field" id="fSPin">
             <label for="sAdminPin">Admin PIN <small>(ဂဏန်း ၄–၁၀ လုံး · Admin ဝင်တိုင်း ဒီ PIN လိုမည်)</small></label>
             <input id="sAdminPin" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="PIN အသစ်">
@@ -988,7 +995,7 @@ var SAMPLE = [
 var DEFAULT_SETTINGS = {
   shopName:"ဒရာမာ ဆိုင်", tagline:"မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ",
   bot:"DramaEra_Bot", kbzNum:"09453967343", kbzName:"Daw Zin Nwe Lin",
-  waveNum:"09452295368", waveName:"Nay Htet Lin", adminPin:"1234"
+  waveNum:"09452295368", waveName:"Nay Htet Lin", adminPin:"1234", orderEndpoint:""
 };
 
 /* Telegram bridge — the official telegram-web-app.js SDK is loaded in
@@ -1227,6 +1234,18 @@ function tierName(p){ return isFree(p) ? "Free" : "Premium"; }
 function botUsername(){
   var b = String(settings.bot||"DramaEra_Bot").replace(/^@+/,"").replace(/[^A-Za-z0-9_]/g,"");
   return b || "DramaEra_Bot";
+}
+/* Bot deep link ကို ဘယ်ကနေ ဖွင့်ဖွင့် အလုပ်လုပ်အောင် ဖွင့်ပေးတယ် */
+function openBotLink(url){
+  if(inTelegram && tg.openTelegramLink){
+    try{ tg.openTelegramLink(url); return true; }catch(e){}
+  }
+  if(inTelegram){
+    tgPostEvent("web_app_open_tg_link",
+      { path_full: String(url).replace(/^https?:\/\/t\.me/, "") });
+    return true;
+  }
+  return !!window.open(url, "_blank", "noopener");
 }
 function toast(msg){
   var t = $("toast"); t.textContent = msg; t.classList.add("on");
@@ -1633,44 +1652,28 @@ function openPreviewChannel(){
 }
 
 /* ---------- Free: ကြည့်ရန် → Bot က Video ပို့ရန် ---------- */
-/* Bot ဘက်က လက်ခံရမယ့် payload:
-   { type:"free_watch", movie_id, title, category, episodes,
-     tier:"free", requested_at }
-   Telegram Mini App ကနေ sendData နဲ့ ပို့တယ် (အော်ဒါလိုပဲ) —
-   Bot က အဲဒါကို ရတာနဲ့ ဒီကားရဲ့ Video အပိုင်းတွေကို
-   customer ရဲ့ Bot chat ထဲ ပို့ပေးရမယ်။
-   Telegram ပြင်ပက ဖွင့်ထားရင် Bot deep link
-   https://t.me/<bot>?start=watch_<movie_id> နဲ့ လွှဲပေးတယ်။ */
+/* sendData က Reply Keyboard ခလုတ်ကနေ ဖွင့်မှ Bot ဆီ ရောက်တယ် —
+   Menu / Inline ခလုတ်ကနေ ဖွင့်ရင် တိတ်တိတ်လေး ပျောက်သွားတယ်။
+   ဒါကြောင့် ဘယ်ကနေ ဖွင့်ဖွင့် ရောက်အောင် Bot deep link
+   https://t.me/<bot>?start=watch_<movie_id> ကို auto ဖွင့်ပေးတယ်။
+   Bot က /start watch_<id> ရတာနဲ့ ဒီကားရဲ့ Video အပိုင်းတွေကို
+   customer ရဲ့ Bot chat ထဲ ပို့ပေးရမယ်။ */
 var watchSending = {};
 function watchMovie(id){
   var p = byId(id); if(!p || !isFree(p)) return;
   if(watchSending[p.id]) return;
   haptic("medium");
-  if(inTelegram){
-    watchSending[p.id] = 1;
-    document.querySelectorAll('[data-watch="' + p.id + '"]').forEach(function(b){
-      b.disabled = true; b.textContent = "Bot က Video ပို့နေပြီ…";
-    });
-    var payload = {
-      type:"free_watch", movie_id:p.id, title:p.title,
-      category:catLabel(p), episodes:p.episodes, tier:"free",
-      requested_at:new Date().toISOString()
-    };
-    /* နှိပ်တာနဲ့ တန်းပို့၊ တန်းပိတ် — Bot chat မှာ Video ရောက်လာမယ်။
-       စာမျက်နှာ မပိတ်ဘဲ ကျန်နေရင် (close မလုပ်နိုင်ရင်) fallback ပြတယ်။ */
-    try{
-      tg.sendData(JSON.stringify(payload));
-      tg.close();
-      setTimeout(function(){
-        if(!watchSending[p.id]) return;
-        delete watchSending[p.id];
-        if(document.visibilityState === "visible") openWatchFallback(p);
-        else renderShop();
-      }, 3000);
-    }catch(e){ delete watchSending[p.id]; openWatchFallback(p); }
-    return;
-  }
-  openWatchFallback(p);
+  watchSending[p.id] = 1;
+  document.querySelectorAll('[data-watch="' + p.id + '"]').forEach(function(b){
+    b.disabled = true; b.textContent = "Bot chat ဖွင့်နေပြီ…";
+  });
+  openBotLink("https://t.me/" + botUsername() + "?start=watch_" + encodeURIComponent(p.id));
+  setTimeout(function(){
+    if(!watchSending[p.id]) return;
+    delete watchSending[p.id];
+    if(document.visibilityState === "visible") openWatchFallback(p);
+    else renderShop();
+  }, 3000);
 }
 function openWatchFallback(p){
   var link = "https://t.me/" + botUsername() + "?start=watch_" + encodeURIComponent(p.id);
@@ -1831,11 +1834,11 @@ function orderText(o){
     ? "ထည့်ထားသည်" : "မထည့်ရသေး"));
   return lines.join("\n");
 }
-/* sendData က 4096 bytes အထိပဲ ပို့လို့ရတယ် — Screenshot ပုံကို ချန်ပြီး
-   (ပုံကိုယ်တိုင်ကို customer က Bot chat ထဲ ဆက်ပို့ရမယ်) order အချက်အလက်ပဲ
-   ကျစ်ကျစ်လစ်လစ် ပို့တယ်။ ကားများလို့ ကြီးနေရင် title တွေ ဖြုတ်ပစ်တယ် —
-   Bot က movie id နဲ့ ကားကို သိပြီးသား။ */
-function orderWire(order){
+/* Order payload — backend (submitShopOrder) ဆီ ပို့ရင် Screenshot ပုံ
+   data_url အပါ ပို့တယ် (backend က buyer + admin Bot chat ထဲ
+   sendPhoto နဲ့ ပို့ပေးရမယ်)။ sendData အတွက်ကတော့ 4096 bytes
+   ကန့်သတ်ချက်ကြောင့် ပုံကို ချန်ထားတယ်။ */
+function orderPayload(order, includeShot){
   var wire = {
     type:"drama_order", code:order.code,
     items:order.items.map(function(it){
@@ -1846,6 +1849,14 @@ function orderWire(order){
     payment_screenshot:{ attached:!!(order.payment_screenshot && order.payment_screenshot.attached) },
     status:order.status, created_at:order.created_at
   };
+  if(includeShot && order.payment_screenshot && order.payment_screenshot.data_url){
+    wire.payment_screenshot.name = order.payment_screenshot.name || "payment.jpg";
+    wire.payment_screenshot.data_url = order.payment_screenshot.data_url;
+  }
+  return wire;
+}
+function orderWire(order){
+  var wire = orderPayload(order, false);
   var json = JSON.stringify(wire);
   var bytes = window.TextEncoder ? new TextEncoder().encode(json).length : json.length * 3;
   if(bytes > 4000){
@@ -1854,26 +1865,153 @@ function orderWire(order){
   }
   return json;
 }
+
+/* ---------- order delivery: ဘယ်ကနေ ဖွင့်ဖွင့် Bot ဆီ တန်းရောက်ရန် ----------
+   ပြဿနာ: Telegram sendData က Reply Keyboard ခလုတ်ကနေ ဖွင့်တဲ့
+   Mini App မှာပဲ Bot ဆီ ရောက်တယ်။ Menu button / Inline button /
+   link ကနေ ဖွင့်ရင် sendData က တိတ်တိတ်လေး ပျောက်ပြီး order
+   မရောက်ဘူး။ ဒါကြောင့် delivery ကို ဒီအတိုင်း လုပ်တယ် —
+   ၁) submitShopOrder backend endpoint ရှိရင် (Admin ဆက်တင် /
+      window.SHOP_ORDER_ENDPOINT / window.submitShopOrder) အဲဒီကို
+      POST ပို့တယ်: initData + order + Screenshot ပုံ အပါ။ Backend က
+      initData စစ်ပြီး admin ကို order အကြောင်းကြား၊ Screenshot ပုံကို
+      buyer Bot chat + admin chat ထဲ sendPhoto ပို့ပေးရမယ်။
+   ၂) Endpoint မရှိရင် / မအောင်မြင်ရင် Bot deep link ကို auto ဖွင့်တယ်:
+      https://t.me/DramaEra_Bot?start=order_<encoded>
+      encoded = <ids base36, "-" ခံ>_<total>_<K|W>_<txn4>_<YYMMDDHHMMSS>
+      ဥပမာ order_1-2_3000_K_1234_261226100027 (start param 64 လုံး အတွင်း)
+      Bot က /start order_... ရတာနဲ့ buyer အတွက် order ဆောက်၊
+      admin panel ကို Approve/Reject နဲ့ အကြောင်းကြား၊ buyer ကို
+      ငွေလွှဲ Screenshot ပို့ခိုင်းပြီး ရလာတဲ့ပုံကို buyer chat မှာ
+      အတည်ပြုပြ + admin ဆီ forward လုပ်ပေးရမယ်။
+      ထပ်မရောက်အောင် buyer+txn4+stamp နဲ့ dedupe လုပ်ပါ။ */
+function orderEndpoint(){
+  if(typeof window.submitShopOrder === "function")
+    return { fn: window.submitShopOrder };
+  var url = String(window.SHOP_ORDER_ENDPOINT
+    || (typeof window.submitShopOrder === "string" ? window.submitShopOrder : "")
+    || settings.orderEndpoint || "").trim();
+  if(/^https:\/\//i.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)([:\/]|$)/i.test(url))
+    return { url: url };
+  return null;
+}
+function orderStartParam(order){
+  var ids = order.items.map(function(it){
+    var n = Number(it.id);
+    return (isFinite(n) && n >= 0) ? Math.floor(n).toString(36)
+      : String(it.id).replace(/[^A-Za-z0-9]/g, "");
+  }).join("-");
+  var pay = order.payment === "WavePay" ? "W" : "K";
+  var stamp = String(order.code || "").replace(/\D/g, "");
+  var param = ["order", ids, order.total, pay, order.transaction_last4, stamp].join("_");
+  if(param.length > 64)
+    param = ["order", ids, order.total, pay, order.transaction_last4, stamp.slice(-6)].join("_");
+  if(param.length > 64)  /* total ကို Bot က ids ကနေ ပြန်တွက်နိုင်တယ် */
+    param = ["order", ids, 0, pay, order.transaction_last4, stamp.slice(-6)].join("_");
+  return param.length <= 64 ? param : null;
+}
+function orderDeepLink(order){
+  var param = orderStartParam(order);
+  return param ? "https://t.me/" + botUsername() + "?start=" + param : null;
+}
+function postOrderToBackend(endpoint, order){
+  var payload = {
+    type: "submitShopOrder",
+    initData: (tg && tg.initData) || "",
+    user: (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null,
+    bot: botUsername(),
+    code: order.code, total: order.total, currency: order.currency,
+    payment: order.payment, transaction_last4: order.transaction_last4,
+    items: order.items,
+    order: orderPayload(order, true),
+    screenshot_data_url: (order.payment_screenshot && order.payment_screenshot.data_url) || null,
+    start_param: orderStartParam(order),
+    created_at: order.created_at
+  };
+  function check(r){
+    if(r === false || (r && r.ok === false)) throw new Error("submitShopOrder rejected");
+    return r;
+  }
+  if(endpoint.fn) return Promise.resolve(endpoint.fn(payload)).then(check);
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+  return fetch(endpoint.url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    if(!res.ok) throw new Error("submitShopOrder HTTP " + res.status);
+    return res.json().catch(function(){ return { ok:true }; });
+  }).then(check, function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+
 /* Telegram ပြင်ပက (browser ကနေ) ဖွင့်ထားရင် auto ပို့လို့ မရဘူး —
    အဲဒီအခါမှပဲ ဒီ အကျဉ်းချုပ် sheet ကို ပြတယ်။ Telegram ထဲမှာတော့
    Done နှိပ်တာနဲ့ တန်းပို့ တန်းပိတ်မို့ ဒီ sheet ကို လုံးဝ မပြဘူး။ */
-function showOrderSummary(order, autoFailed){
+var lastOrderShotUrl = "", lastOrderDeepLink = "";
+function showOrderSummary(order, mode){
   cart = {};
   $("inTxn").value = "";
   clearShot();
   renderShop(); renderCart();
-  $("summaryNote").textContent = autoFailed
-    ? "Order ကို auto ပို့လို့ မရသေးပါ။ Bot chat အောက်က 🎬 ဆိုင်ဖွင့်မယ် ခလုတ်ကနေ ဆိုင်ကို ပြန်ဖွင့်ပြီး Done ပြန်နှိပ်ပါ — အဲဒီကနေ ဖွင့်မှ order က chat ထဲ တန်းရောက်ပါမည်။ ဒါမှမဟုတ် အောက်က အကျဉ်းချုပ်ကို ကူးပြီး ငွေလွှဲ Screenshot ပုံနဲ့အတူ @"
-      + botUsername() + " ဆီ ပို့ပေးပါ။"
-    : "Browser ကနေ ဖွင့်ထားလို့ order ကို auto မပို့နိုင်ပါ။ အောက်က အကျဉ်းချုပ်ကို ကူးပြီး ငွေလွှဲ Screenshot ပုံနဲ့အတူ @"
-      + botUsername() + " ဆီ ပို့ပေးပါ။ Telegram Bot chat အောက်က 🎬 ဆိုင်ဖွင့်မယ် ခလုတ်ကနေ ဖွင့်ပြီး တင်ရင်တော့ Done နှိပ်တာနဲ့ တန်းရောက်ပါမည်။";
+  lastOrderShotUrl = (order.payment_screenshot && order.payment_screenshot.data_url) || "";
+  lastOrderDeepLink = orderDeepLink(order) || ("https://t.me/" + botUsername());
+  $("summaryNote").textContent = mode === "sent"
+    ? "Order ရောက်ပြီးပါပြီ။ ငွေလွှဲ Screenshot ပုံကို @" + botUsername()
+      + " Bot chat ထဲမှာ ပို့ထားပါတယ် — အဲဒီ chat မှာ ကြည့်ပါ။ စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။"
+    : "Bot chat ပွင့်မလာရင် အောက်က ခလုတ်ကို နှိပ်ပါ — order က @" + botUsername()
+      + " ဆီ တန်းရောက်ပါမည်။ ပြီးရင် ငွေလွှဲ Screenshot ပုံကို အဲဒီ Bot chat မှာ ဆက်ပို့ပေးပါ"
+      + " (ပုံကို ဒီကနေ Download လုပ်ပြီးလည်း ပို့နိုင်ပါတယ်)။ စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။";
   $("summaryBox").textContent = lastOrderText;
-  var shotUrl = order.payment_screenshot && order.payment_screenshot.data_url;
-  $("summaryShot").hidden = !shotUrl;
-  if(shotUrl) $("summaryShotImg").src = shotUrl;
+  $("summaryShot").hidden = !lastOrderShotUrl;
+  if(lastOrderShotUrl) $("summaryShotImg").src = lastOrderShotUrl;
+  var sendBtn = $("sendOrderBotBtn");
+  sendBtn.href = mode === "sent" ? ("https://t.me/" + botUsername()) : lastOrderDeepLink;
+  sendBtn.textContent = mode === "sent" ? "Bot chat ဖွင့်ကြည့်မည်" : "Bot chat မှာ Order ပို့မည်";
+  $("downloadShotBtn").hidden = !lastOrderShotUrl;
   openSheet("summarySheet");
 }
 var orderSending = false;
+var lastSubmittedSig = "", lastSubmittedOrder = null;
+function resetOrderBtn(){
+  orderSending = false;
+  $("orderBtn").disabled = false;
+  $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
+}
+function clearAfterOrder(){
+  cart = {}; $("inTxn").value = ""; clearShot();
+  lastSubmittedSig = ""; lastSubmittedOrder = null;
+  renderShop(); renderCart(); closeSheets();
+}
+/* Deep link နဲ့ Bot chat ကို auto ဖွင့်တယ် — order က /start order_...
+   အဖြစ် Bot ဆီ တန်းရောက်တယ်။ Page က ရှေ့မှာ ကျန်နေသေးရင်
+   (browser tab / link မပွင့်ရင်) အကျဉ်းချုပ် sheet ပြပြီး
+   ခလုတ်တစ်ချက်နဲ့ ပို့နိုင်အောင် + Screenshot Download ပေးထားတယ်။ */
+function deliverViaDeepLink(order){
+  var link = orderDeepLink(order);
+  if(!link){  /* start param 64 လုံး မဆံ့ရင် နောက်ဆုံး sendData စမ်းတယ် */
+    if(inTelegram){
+      try{ tg.sendData(orderWire(order)); tg.close(); }catch(e){}
+    }
+    setTimeout(function(){
+      resetOrderBtn();
+      if(document.visibilityState === "visible") showOrderSummary(order, "fallback");
+      else clearAfterOrder();
+    }, 2500);
+    return;
+  }
+  openBotLink(link);
+  setTimeout(function(){
+    resetOrderBtn();
+    if(document.visibilityState === "visible") showOrderSummary(order, "fallback");
+    else clearAfterOrder();
+  }, 3000);
+}
 function submitOrder(){
   if(orderSending) return;
   if(cartCount() === 0){ toast("ခြင်းတောင်း ဗလာဖြစ်နေပါတယ်"); return; }
@@ -1888,49 +2026,60 @@ function submitOrder(){
     ($( !txnOk ? "inTxn" : "shotPickBtn" )).focus();
     return;
   }
-  var order = buildOrder();
+  /* Bot chat ကနေ ပြန်လာပြီး Done ထပ်နှိပ်မိရင် order code အတူတူပဲ
+     ပြန်သုံးတယ် — Bot ဘက်က dedupe လုပ်လို့ရအောင်။ */
+  var sig = cartIds().join(",") + "|" + cartTotal() + "|" + selectedPay()
+    + "|" + txnValue() + "|" + (paymentShot ? paymentShot.dataUrl.length : 0);
+  var order;
+  if(sig === lastSubmittedSig && lastSubmittedOrder){
+    order = lastSubmittedOrder;
+  }else{
+    order = buildOrder();
+    orders.unshift(order);
+    lastSubmittedSig = sig; lastSubmittedOrder = order;
+  }
   lastOrderText = orderText(order);
-  orders.unshift(order);
   haptic("medium");
+  orderSending = true;
+  $("orderBtn").disabled = true;
+  $("orderBtnLabel").textContent = "Order ပို့နေပြီ…";
 
-  if(inTelegram){
-    /* Done နှိပ်တာနဲ့ order ကို Bot chat ထဲ auto ပို့ပြီး
-       စာမျက်နှာကို တန်းပိတ်တယ် — ကူးယူစရာ ဘာမှ မလိုဘူး။
-       Bot က order ရတာနဲ့ chat ထဲမှာ အတည်ပြု စာပို့ပေးမယ်။ */
-    orderSending = true;
-    $("orderBtn").disabled = true;
-    $("orderBtnLabel").textContent = "Order ပို့နေပြီ…";
-    try{
-      tg.sendData(orderWire(order));
-      tg.close();
-    }catch(e){
-      orderSending = false;
-      $("orderBtn").disabled = false;
-      $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
-      showOrderSummary(order, true);
-      return;
-    }
-    /* စာမျက်နှာ မပိတ်ဘဲ ရှေ့မှာ ကျန်နေရင် order မပျောက်အောင်
-       အကျဉ်းချုပ် sheet ကို ပြပေးတယ်။ ပိတ်သွားပြီးသား (hidden) ဆိုရင်
-       order ရောက်ပြီးသားမို့ ခြင်းတောင်းရှင်းပြီး ဆိုင်ကို ပြန်ပြင်ထားတယ်။ */
-    setTimeout(function(){
-      if(!orderSending) return;
-      orderSending = false;
-      $("orderBtn").disabled = false;
-      $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
-      if(document.visibilityState === "visible"){
-        showOrderSummary(order, true);
+  var endpoint = orderEndpoint();
+  if(endpoint){
+    /* Backend ရှိရင် Screenshot ပုံအပါ တန်းပို့တယ် — ပုံက buyer
+       Bot chat ထဲ ပေါ်လာမယ်။ မအောင်မြင်ရင် deep link နဲ့
+       auto ဆက်ပို့တယ်၊ order မပျောက်ဘူး။ */
+    postOrderToBackend(endpoint, order).then(function(){
+      resetOrderBtn();
+      if(inTelegram){
+        openBotLink("https://t.me/" + botUsername());
+        setTimeout(function(){
+          if(document.visibilityState === "visible") showOrderSummary(order, "sent");
+          else clearAfterOrder();
+        }, 2500);
       }else{
-        cart = {}; $("inTxn").value = ""; clearShot();
-        renderShop(); renderCart(); closeSheets();
+        showOrderSummary(order, "sent");
       }
-    }, 3000);
+    }, function(){
+      deliverViaDeepLink(order);
+    });
     return;
   }
-  showOrderSummary(order);
+  deliverViaDeepLink(order);
 }
 $("orderForm").addEventListener("submit", function(e){ e.preventDefault(); submitOrder(); });
 $("copyOrderBtn").addEventListener("click", function(){ copyText(lastOrderText, "အော်ဒါ ကူးယူပြီးပြီ"); });
+$("sendOrderBotBtn").addEventListener("click", function(e){
+  if(inTelegram){ e.preventDefault(); openBotLink(this.href); }
+});
+$("downloadShotBtn").addEventListener("click", function(){
+  if(!lastOrderShotUrl) return;
+  var a = document.createElement("a");
+  a.href = lastOrderShotUrl;
+  a.download = "payment-screenshot.jpg";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Screenshot ပုံ Download လုပ်ပြီးပြီ — Bot chat မှာ ပို့ပေးပါ");
+});
 
 /* ---------- shop events ---------- */
 document.addEventListener("click", function(e){
@@ -2400,6 +2549,7 @@ function fillSettingsForm(){
   $("sShopName").value = settings.shopName || "";
   $("sTagline").value = settings.tagline || "";
   $("sBot").value = settings.bot || "";
+  $("sOrderEndpoint").value = settings.orderEndpoint || "";
   $("sKbzNum").value = settings.kbzNum || "";
   $("sKbzName").value = settings.kbzName || "";
   $("sWaveNum").value = settings.waveNum || "";
@@ -2414,6 +2564,12 @@ $("settingsForm").addEventListener("submit", function(e){
     toast("Admin PIN က ဂဏန်း ၄–၁၀ လုံး ဖြစ်ရပါမည်");
     return;
   }
+  var endpoint = $("sOrderEndpoint").value.trim();
+  if(endpoint && !/^https:\/\//i.test(endpoint)){
+    toast("Order Backend URL က https:// နဲ့ စရပါမည်");
+    $("sOrderEndpoint").focus();
+    return;
+  }
   $("fSPin").classList.remove("bad");
   settings = {
     shopName:$("sShopName").value.trim() || DEFAULT_SETTINGS.shopName,
@@ -2421,7 +2577,7 @@ $("settingsForm").addEventListener("submit", function(e){
     bot:$("sBot").value.trim().replace(/^@+/,"") || DEFAULT_SETTINGS.bot,
     kbzNum:$("sKbzNum").value.trim(), kbzName:$("sKbzName").value.trim(),
     waveNum:$("sWaveNum").value.trim(), waveName:$("sWaveName").value.trim(),
-    adminPin:pin
+    adminPin:pin, orderEndpoint:endpoint
   };
   savePersisted();
   applySettings(); renderPayInfo(); renderAdmin();
