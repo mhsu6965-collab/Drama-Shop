@@ -12,11 +12,11 @@
      "version" to the same new unique id, in the same commit. Open shops
      then reload themselves to ?v=<new id> (Telegram hash/initData kept),
      so buyers never need a manual refresh or cache clear. -->
-<meta name="build-id" content="20261226-150558-48af64">
+<meta name="build-id" content="20261226-152441-8db879">
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-151444-ebac8d";
+var BUILD_ID = "20261226-152441-8db879";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -835,9 +835,9 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
         <h3>ဇာတ်လမ်းစာရင်း</h3>
         <p class="note" style="margin:0 0 6px">★ = အထူး (Hero မှာ ပြမည်) · ဖျောက်ထားတဲ့ ကားကို ဆိုင်မှာ မမြင်ရပါ။</p>
         <p class="note" style="margin:0 0 6px"><b>Free / Premium:</b> ကားဘေးက «Free လုပ်မည်» နှိပ်ရင် အဲဒီကားက Free ဖြစ်ပြီး ဆိုင်မှာ «ကြည့်ရန်» ခလုတ် ပေါ်မယ် — customer နှိပ်တာနဲ့ Bot က Video ပို့ပေးမယ် (ငွေချေစရာ မလို)။ «Premium လုပ်မည်» ပြန်နှိပ်ရင် ဈေးနဲ့ ဝယ်ရတဲ့ ကား ပြန်ဖြစ်မယ်။</p>
-        <p class="note" style="margin:0 0 6px"><b>ဈေးပြင်နည်း:</b> ကားဘေးက ဈေးကွက်မှာ ဈေးအသစ် ရေးပြီး «ဈေးသိမ်း» နှိပ်ပါ — ဒီဖုန်းထဲမှာ သိမ်းထားပေးမယ်၊ ပိတ်ပြီးပြန်ဖွင့်လည်း မပျက်ဘူး။ ဒါပေမဲ့ customer အားလုံးရဲ့ ဖုန်းမှာပါ ဈေးအသစ် ပေါ်ဖို့ကတော့ အောက်က «ဈေးစာရင်း ကူးမည်» နှိပ်ပြီး Muse ကို ပို့ပေးပါ — Muse က ဆိုင်ကို publish ပြန်လုပ်ပေးမယ်။</p>
+        <p class="note" style="margin:0 0 6px"><b>ဈေးပြင်နည်း:</b> ကားဘေးက ဈေးကွက်မှာ ဈေးအသစ် ရေးပြီး «ဈေးသိမ်း» နှိပ်ပါ — Bot shop မှာ customer အားလုံးအတွက် တန်းပြင်သွားမယ် (စက္ကန့်ပိုင်းပဲ ကြာမယ်)။ Free / Premium ပြောင်းတာလည်း အတူတူပဲ တန်းသက်ရောက်မယ်၊ ဘယ်သူ့ကိုမှ ထပ်ပြောစရာ မလိုဘူး။</p>
         <div id="adminList"></div>
-        <button class="ghost-btn" id="copyPriceListBtn">ဈေးစာရင်း ကူးမည် (Muse ကို ပို့ရန်)</button>
+        <button class="ghost-btn" id="copyPriceListBtn">ဈေးစာရင်း ကူးမည်</button>
         <button class="big-btn" id="adminAddNewBtn">+ ဇာတ်လမ်းအသစ် ထည့်မည်</button>
       </div>
     </div>
@@ -1115,10 +1115,12 @@ var cart = {};           /* id -> 1 (တစ်ကား တစ်ခါပဲ) *
 /* ---------- သိမ်းဆည်းခြင်း (ဒီဖုန်း/ဒီ browser ထဲမှာ) ----------
    Admin က ဈေး/ဇာတ်လမ်း/ဆက်တင် ပြင်လိုက်တိုင်း ဒီဖုန်းထဲမှာ
    အလိုအလျောက် သိမ်းထားတယ် — page ပိတ်ပြီး ပြန်ဖွင့်လည်း
-   ပြင်ထားတဲ့ ဈေး မပျက်ဘူး။ ဒါပေမဲ့ ဒါက ဒီဖုန်းတစ်ခုတည်းအတွက်ပဲ
-   ဖြစ်တယ် — customer အားလုံးရဲ့ ဖုန်းမှာ ဈေးအသစ် ပေါ်ဖို့ကတော့
-   Muse ကို ဈေးအသစ် ပြောပြီး ဆိုင်ကို publish ပြန်လုပ်ခိုင်းရမယ်
-   (Admin ထဲက «ဈေးစာရင်း ကူးမည်» နဲ့ ကူးပြီး ပို့လို့ရတယ်)။
+   ပြင်ထားတဲ့ ဈေး မပျက်ဘူး။ မှတ်ပုံတင်ထားတဲ့ ကားတွေရဲ့
+   Free/Premium + ဈေး + အမျိုးအစားကိုတော့ Worker catalog
+   (syncCatalogToBotShop) ကနေ Bot shop တစ်ခုလုံးကို တန်းပို့တယ် —
+   customer အားလုံး စက္ကန့်ပိုင်းအတွင်း အသစ်ကို မြင်ရမယ်။
+   ကျန်တဲ့ local ပြင်ဆင်မှု (ကားအသစ်၊ ဆက်တင်) ကတော့
+   ဒီဖုန်းမှာပဲ သက်ရောက်တယ်။
    CATALOG_VERSION တက်လာရင် (ကားအသစ် publish လုပ်ရင်)
    သိမ်းထားတဲ့ ဈေးတွေကို ကားအသစ်စာရင်းပေါ် ပြန်တင်ပေးတယ်။ */
 var CATALOG_VERSION = 4;
@@ -2141,9 +2143,9 @@ $("adminBackBtn").addEventListener("click", closeAdmin);
 /* Admin ကို customer မမြင်ရအောင် ဖျောက်ထားတယ် —
    ဆိုင်နာမည်ကို ၂ စက္ကန့် ဖိထားမှ PIN တောင်းပြီး မှန်မှ
    Admin Panel ပွင့်တယ်။ PIN ကို ဆိုင်ဆက်တင်မှာ ပြောင်းနိုင်တယ်။
-   မှတ်ချက်: ဒါက ဒီဖုန်းထဲမှာပဲ သိမ်းတဲ့ panel ဖြစ်လို့
-   ပြင်လိုက်တာတွေက ဒီဖုန်းမှာပဲ သက်ရောက်တယ် — customer
-   အားလုံးအတွက် ပြောင်းဖို့ Muse က publish ပြန်လုပ်ရမယ်။ */
+   မှတ်ပုံတင်ထားတဲ့ ကားတွေရဲ့ Free/Premium + ဈေး ပြင်တာက
+   Worker catalog ကနေ Bot shop တစ်ခုလုံးကို တန်းသက်ရောက်တယ်
+   (backend က initData ပိုင်ရှင်ဟုတ်မဟုတ် စစ်ပြီးမှ လက်ခံတယ်)။ */
 var adminUnlocked = false;
 function requestAdmin(){
   if(adminUnlocked){ openAdmin(); return; }
@@ -2247,8 +2249,9 @@ function saveQuickPrice(id){
   p.price = price;
   savePersisted();
   renderAdmin(); renderShop(); renderCart();
-  toast("ဈေး " + fmt(price) + " သိမ်းပြီးပြီ — ဒီဖုန်းမှာ မှတ်ထားမယ်");
+  toast("ဈေး " + fmt(price) + " သိမ်းပြီးပြီ — Bot shop ကို ပို့နေပြီ…");
   haptic("light");
+  syncCatalogToBotShop();
 }
 function toggleTier(id){
   var p = byId(id); if(!p) return;
@@ -2257,9 +2260,10 @@ function toggleTier(id){
   savePersisted();
   renderAdmin(); renderShop(); renderCart();
   toast(isFree(p)
-    ? "“" + p.title + "” Free ဖြစ်ပြီ — ဆိုင်မှာ «ကြည့်ရန်» ပေါ်မယ်"
-    : "“" + p.title + "” Premium ပြန်ဖြစ်ပြီ — ဈေး " + fmt(p.price));
+    ? "“" + p.title + "” Free ဖြစ်ပြီ — Bot shop ကို ပို့နေပြီ…"
+    : "“" + p.title + "” Premium ပြန်ဖြစ်ပြီ — ဈေး " + fmt(p.price) + " · Bot shop ကို ပို့နေပြီ…");
   haptic("light");
+  syncCatalogToBotShop();
 }
 function toggleFlag(id, flag){
   var p = byId(id); if(!p) return;
@@ -2435,13 +2439,14 @@ $("adminForm").addEventListener("submit", function(e){
     hidden:$("aHidden").checked
   };
   var id = $("aId").value;
+  var syncAfterSave = false;
   if(id){
     var p = byId(id);
-    if(p) for(var k in data) p[k] = data[k];
+    if(p){ for(var k in data) p[k] = data[k]; syncAfterSave = true; }
     if(tier === "free") delete cart[id];
     toast(tier === "free"
-      ? "သိမ်းပြီးပြီ — Free ကား (ဒီဖုန်းမှာ မှတ်ထားမယ်)"
-      : "သိမ်းပြီးပြီ — Premium · ဈေး " + fmt(price) + " (ဒီဖုန်းမှာ မှတ်ထားမယ်)");
+      ? "သိမ်းပြီးပြီ — Free ကား · Bot shop ကို ပို့နေပြီ…"
+      : "သိမ်းပြီးပြီ — Premium · ဈေး " + fmt(price) + " · Bot shop ကို ပို့နေပြီ…");
   }else{
     data.id = Date.now();
     catalog.unshift(data);
@@ -2452,6 +2457,7 @@ $("adminForm").addEventListener("submit", function(e){
   renderAdmin(); renderShop(); renderCart();
   switchAdminTab("movies");
   haptic("light");
+  if(syncAfterSave) syncCatalogToBotShop();
 });
 
 $("copyPriceListBtn").addEventListener("click", function(){
@@ -2459,7 +2465,7 @@ $("copyPriceListBtn").addEventListener("click", function(){
     return p.title + " — " + (isFree(p) ? "Free (အခမဲ့)" : "Premium · " + fmt(p.price));
   });
   copyText("ဇာတ်လမ်းစာရင်းအသစ် (Free / Premium):\n" + lines.join("\n"),
-    "ဈေးစာရင်း ကူးပြီးပြီ — Muse ကို ပို့ပေးပါ");
+    "ဈေးစာရင်း ကူးပြီးပြီ");
 });
 
 /* ---------- admin: orders ---------- */
@@ -2563,7 +2569,7 @@ $("settingsForm").addEventListener("submit", function(e){
   };
   savePersisted();
   applySettings(); renderPayInfo(); renderAdmin();
-  toast("ဆက်တင် သိမ်းပြီးပြီ — ဒီဖုန်းမှာ မှတ်ထားမယ်");
+  toast("ဆက်တင် သိမ်းပြီးပြီ");
   haptic("light");
 });
 $("exportBtn").addEventListener("click", function(){
@@ -2622,13 +2628,180 @@ $("resetBtn").addEventListener("click", function(){
   toast("မူလစာရင်းသို့ ပြန်ရောက်ပြီ");
 });
 
-function fetchLiveCatalog(){ try{ fetch("catalog.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(data){ if(!data||!Array.isArray(data.movies))return; var changed=false; data.movies.forEach(function(m){ var p=byId(m.id); if(!p)return; if(m.price!=null&&p.price!==m.price){p.price=m.price;changed=true;} if(m.category&&p.category!==m.category){p.category=m.category;p.categories=[m.category];changed=true;} if(m.title&&p.title!==m.title){p.title=m.title;changed=true;} if((m.tier==="free"||m.tier==="premium")&&p.tier!==m.tier){p.tier=m.tier;changed=true;} }); if(changed){renderShop();renderCart(); if(typeof renderAdmin==="function")renderAdmin();} }).catch(function(){}); }catch(e){} }
+/* ---------- Bot shop catalog sync (Worker KV) ----------
+   ဆိုင်ဖွင့်တိုင်း Worker /catalog ကို အရင်ဖတ်တယ် — Admin က
+   ပြင်လိုက်တဲ့ Free/Premium + ဈေး + အမျိုးအစားက customer
+   အားလုံးဆီ စက္ကန့်ပိုင်းအတွင်း ရောက်တယ်။ Worker မရရင်
+   catalog.json (publish လုပ်ထားတဲ့ fallback) ကို ဖတ်တယ်။
+   Admin ပြင်တာကို POST /catalogUpdate နဲ့ တန်းပို့ပြီး
+   /catalog မှာ ပြန်ပေါ်လာတဲ့အထိ စောင့်ကြည့်တယ်။ */
+var CATALOG_WORKER_URL = "https://drama-shop-order.thetphyo77790.workers.dev/catalog";
+var CATALOG_UPDATE_URL = "https://drama-shop-order.thetphyo77790.workers.dev/catalogUpdate";
+var PENDING_CATALOG_SYNC_KEY = "dramaShopPendingCatalogSyncV1";
+var pendingCatalogSync = null;      /* {movies:[{id,tier,price,category}], savedAt} */
+var catalogSyncProtected = false;   /* pending အတည်မပြုသေးခင် fetch က ပြင်ထားတာကို မဖျက်အောင် */
+var catalogSyncPollTimer = null;
+var catalogSyncGeneration = 0;
+var lastCatalogFetchAt = 0;
+
+function loadPendingCatalogSync(){
+  try{
+    var raw = localStorage.getItem(PENDING_CATALOG_SYNC_KEY);
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    if(!data || !Array.isArray(data.movies) || !data.movies.length ||
+       !data.savedAt || Date.now() - data.savedAt > 3600000){
+      localStorage.removeItem(PENDING_CATALOG_SYNC_KEY);
+      return;
+    }
+    pendingCatalogSync = data;
+  }catch(e){}
+}
+function savePendingCatalogSync(){
+  try{
+    if(pendingCatalogSync)
+      localStorage.setItem(PENDING_CATALOG_SYNC_KEY, JSON.stringify(pendingCatalogSync));
+    else
+      localStorage.removeItem(PENDING_CATALOG_SYNC_KEY);
+  }catch(e){}
+}
+function clearPendingCatalogSync(){
+  pendingCatalogSync = null;
+  catalogSyncProtected = false;
+  savePendingCatalogSync();
+}
+function applyLiveMovies(movies){
+  var skip = {};
+  if(catalogSyncProtected && pendingCatalogSync)
+    pendingCatalogSync.movies.forEach(function(m){ skip[String(m.id)] = 1; });
+  var changed = false;
+  movies.forEach(function(m){
+    if(!m || skip[String(m.id)]) return;
+    var p = byId(m.id); if(!p) return;
+    if(m.price != null && Number(p.price) !== Number(m.price)){ p.price = Number(m.price); changed = true; }
+    if(m.category && p.category !== m.category){ p.category = m.category; p.categories = [m.category]; changed = true; }
+    if(m.title && p.title !== m.title){ p.title = m.title; changed = true; }
+    if((m.tier === "free" || m.tier === "premium") && p.tier !== m.tier){
+      p.tier = m.tier;
+      if(p.tier === "free") delete cart[p.id];
+      changed = true;
+    }
+  });
+  if(changed){
+    renderShop(); renderCart();
+    if(typeof renderAdmin === "function") renderAdmin();
+  }
+  return changed;
+}
+function fetchWorkerCatalog(){
+  return fetch(CATALOG_WORKER_URL + "?t=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(data){
+      return (data && Array.isArray(data.movies) && data.movies.length) ? data.movies : null;
+    })
+    .catch(function(){ return null; });
+}
+function fetchLiveCatalog(force){
+  var now = Date.now();
+  if(!force && now - lastCatalogFetchAt < 5000) return;
+  lastCatalogFetchAt = now;
+  fetchWorkerCatalog().then(function(movies){
+    if(movies){ applyLiveMovies(movies); return; }
+    /* Worker မရရင်/ဗလာဖြစ်ရင် publish လုပ်ထားတဲ့ catalog.json */
+    fetch("catalog.json?t=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        if(data && Array.isArray(data.movies)) applyLiveMovies(data.movies);
+      })
+      .catch(function(){});
+  });
+}
+function catalogMatchesSent(remoteMovies, sent){
+  return sent.every(function(m){
+    var found = null;
+    remoteMovies.forEach(function(r){ if(String(r.id) === String(m.id)) found = r; });
+    return !!found && found.tier === m.tier && Number(found.price) === Number(m.price);
+  });
+}
+function pollCatalogSync(sent, generation, deadline){
+  if(generation !== catalogSyncGeneration) return;
+  fetchWorkerCatalog().then(function(movies){
+    if(generation !== catalogSyncGeneration) return;
+    lastCatalogFetchAt = Date.now();
+    if(movies && catalogMatchesSent(movies, sent)){
+      catalogSyncPollTimer = null;
+      clearPendingCatalogSync();
+      applyLiveMovies(movies);
+      toast("Bot shop မှာ တန်းပြင်ပြီးပြီ ✅");
+      haptic("light");
+      return;
+    }
+    if(Date.now() >= deadline){
+      catalogSyncPollTimer = null;
+      catalogSyncProtected = false;   /* fetch က ပြန်ဖတ်လို့ ရပြီ၊ pending က နောက်တစ်ခါ ထပ်ပို့ဖို့ သိမ်းထားဆဲ */
+      toast("Bot shop ကို ပို့နေတုန်းပဲ — ခဏနေရင် ပေါ်လာမယ်၊ ဆိုင်ပြန်ဖွင့်ရင် ထပ်ပို့ပေးမယ်");
+      return;
+    }
+    catalogSyncPollTimer = setTimeout(function(){
+      pollCatalogSync(sent, generation, deadline);
+    }, 2000);
+  });
+}
+function startCatalogSync(movies, savedAt){
+  pendingCatalogSync = { movies: movies, savedAt: savedAt || Date.now() };
+  savePendingCatalogSync();
+  var initData = (tg && tg.initData) || "";
+  if(!initData){
+    toast("Bot shop ကို တန်းပို့ဖို့ Bot ကနေ ဆိုင်ဖွင့်ပေးပါ — ပြင်ထားတာ ဒီမှာ သိမ်းထားပြီ");
+    return;
+  }
+  catalogSyncProtected = true;
+  var generation = ++catalogSyncGeneration;
+  if(catalogSyncPollTimer){ clearTimeout(catalogSyncPollTimer); catalogSyncPollTimer = null; }
+  try{
+    fetch(CATALOG_UPDATE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ initData: initData, movies: movies }),
+      keepalive: true
+    }).catch(function(){});
+  }catch(e){}
+  catalogSyncPollTimer = setTimeout(function(){
+    pollCatalogSync(movies, generation, Date.now() + 30000);
+  }, 2000);
+}
+function syncCatalogToBotShop(){
+  var movies = [];
+  SAMPLE.forEach(function(x){
+    var p = byId(x.id);
+    if(p) movies.push({ id: p.id, tier: isFree(p) ? "free" : "premium",
+                        price: Number(p.price) || 0, category: catsOf(p)[0] });
+  });
+  if(movies.length) startCatalogSync(movies);
+}
+function retryPendingCatalogSync(){
+  if(!pendingCatalogSync || catalogSyncPollTimer) return;
+  if(Date.now() - pendingCatalogSync.savedAt > 3600000){ clearPendingCatalogSync(); return; }
+  startCatalogSync(pendingCatalogSync.movies, pendingCatalogSync.savedAt);
+}
+loadPendingCatalogSync();
+window.addEventListener("pageshow", function(){
+  fetchLiveCatalog();
+  retryPendingCatalogSync();
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible"){
+    fetchLiveCatalog();
+    retryPendingCatalogSync();
+  }
+});
 /* ---------- init ---------- */
 applySettings();
 renderShop();
 renderCart();
 renderPayInfo();
-fetchLiveCatalog();
+fetchLiveCatalog(true);
+retryPendingCatalogSync();
 </script>
 </body>
 </html>
