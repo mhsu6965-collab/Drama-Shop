@@ -995,7 +995,7 @@ var SAMPLE = [
 var DEFAULT_SETTINGS = {
   shopName:"ဒရာမာ ဆိုင်", tagline:"မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ",
   bot:"DramaEra_Bot", kbzNum:"09453967343", kbzName:"Daw Zin Nwe Lin",
-  waveNum:"09452295368", waveName:"Nay Htet Lin", adminPin:"1234", orderEndpoint:""
+  waveNum:"09452295368", waveName:"Nay Htet Lin", adminPin:"1234", orderEndpoint:"https://drama-shop-order.thetphyo77790.workers.dev/submitShopOrder"
 };
 
 /* Telegram bridge — the official telegram-web-app.js SDK is loaded in
@@ -1890,7 +1890,7 @@ function orderEndpoint(){
     return { fn: window.submitShopOrder };
   var url = String(window.SHOP_ORDER_ENDPOINT
     || (typeof window.submitShopOrder === "string" ? window.submitShopOrder : "")
-    || settings.orderEndpoint || "").trim();
+    || settings.orderEndpoint || "https://drama-shop-order.thetphyo77790.workers.dev/submitShopOrder").trim();
   if(/^https:\/\//i.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)([:\/]|$)/i.test(url))
     return { url: url };
   return null;
