@@ -16,7 +16,7 @@
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-171625-821419";
+var BUILD_ID = "20261226-174025-a6885a";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -1176,6 +1176,7 @@ function normalizeMovie(p, i){
     tier:(p.tier === "free" ? "free" : "premium"),
     badge:p.badge || "", desc:p.desc || "", color:p.color || "#333a4d",
     poster:p.poster || (base ? base.poster : ""),
+    previewUrl:p.previewUrl || p.previewPath || (base ? (base.previewUrl || "") : ""),
     featured:!!p.featured, hidden:!!p.hidden };
 }
 /* ကားတစ်ကား တစ်ခါပဲ ပေါ်ရမယ် — သိမ်းထားတာ/backup မှာ
@@ -1371,7 +1372,7 @@ function addBtnHTML(p, big){
 
 function previewBtnHTML(p, cls){
   if(isFree(p)) return "";
-  return '<button class="' + (cls||"preview-btn") + '" data-preview="1" aria-label="အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့">'
+  return '<button class="' + (cls||"preview-btn") + '" data-preview="' + esc(p.id) + '" aria-label="အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့">'
     + ICON_PLAY + 'အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့</button>';
 }
 /* ---------- hero ---------- */
@@ -1682,7 +1683,7 @@ function openDetail(id){
       : '<div class="total-row"><span>တစ်ကားလုံး ဈေး</span><b>' + fmt(p.price) + '</b></div>'
         + (p.oldPrice > p.price ? '<p class="note" style="margin-top:0">မူလဈေး <s>' + fmt(p.oldPrice) + '</s></p>' : "")
         + '<p class="note">ငွေချေပြီးတာနဲ့ Private Telegram Channel ထဲ ထည့်ပေးပြီး အပိုင်းအကုန် ကြည့်လို့ရပါမည်။</p>'
-        + '<button class="ghost-btn preview-big" data-preview="1">' + ICON_PLAY
+        + '<button class="ghost-btn preview-big" data-preview="' + esc(p.id) + '">' + ICON_PLAY
         + 'အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့</button>'
         + '<p class="note" style="text-align:center;margin-top:7px">Public Channel @relaxspace11122 မှာ အစမ်းကြည့်နိုင်ပါတယ်။</p>'
         + '<div class="btn-row">'
@@ -1694,14 +1695,28 @@ function openDetail(id){
 
 /* ---------- Premium: အစမ်းကြည့်ရန် → Public Channel ---------- */
 var PREVIEW_CHANNEL = "relaxspace11122";   /* ပထမ ၁၀ ပိုင်း တင်ထားတဲ့ public channel */
-function openPreviewChannel(){
+/* ကားအလိုက် အစမ်းကြည့်ရန် post — poster + အပိုင်း ၁–၁၀ link တွေ
+   တစ်� post တည်းမှာ စီထားတဲ့နေရာကို တန်းဖွင့်ပေးတယ်။
+   movie 3 «အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး» → https://t.me/relaxspace11122/36
+   ဒီမှာ မပါတဲ့ Premium ကားတွေက channel မျက်နှာပြင်ကိုပဲ ဖွင့်တယ်။ */
+var PREVIEW_POSTS = { "3": "relaxspace11122/36" };
+function previewPathFor(id){
+  var p = byId(id);
+  var raw = (p && (p.previewUrl || p.previewPath)) || PREVIEW_POSTS[String(id)] || "";
+  var path = String(raw).replace(/^https?:\/\/t\.me\/?/, "").replace(/^\/+/, "");
+  /* t.me path ပုံစံ မှန်မှ သုံးတယ် — မဟုတ်ရင် channel ကိုပဲ ဖွင့်တယ် */
+  if(/^[A-Za-z0-9_]{5,}(\/[0-9]+)?$/.test(path)) return path;
+  return PREVIEW_CHANNEL;
+}
+function openPreviewChannel(id){
   haptic("light");
-  var url = "https://t.me/" + PREVIEW_CHANNEL;
+  var path = previewPathFor(id);
+  var url = "https://t.me/" + path;
   if(inTelegram && tg.openTelegramLink){
     try{ tg.openTelegramLink(url); return; }catch(e){}
   }
   if(inTelegram){
-    tgPostEvent("web_app_open_tg_link", { path_full: PREVIEW_CHANNEL });
+    tgPostEvent("web_app_open_tg_link", { path_full: path });
     return;
   }
   window.open(url, "_blank", "noopener");
@@ -2101,7 +2116,7 @@ document.addEventListener("click", function(e){
   var t = e.target.closest("[data-add],[data-detail],[data-buynow],[data-watch],[data-preview],[data-tier],[data-tiertoggle],[data-rm],[data-cat],[data-herodot],[data-slide],[data-edit],[data-del],[data-star],[data-hide],[data-ostatus],[data-odel],[data-pricesave]");
   if(!t) return;
   var d = t.dataset;
-  if(d.preview){ openPreviewChannel(); }
+  if(d.preview){ openPreviewChannel(d.preview); }
   else if(d.watch){ watchMovie(d.watch); }
   else if(d.tier){
     activeTier = d.tier; haptic("light");
@@ -2725,13 +2740,16 @@ function applyLiveMovies(movies){
         episodes:Number(m.episodes) || 0,
         price:Number(m.price) || 0, oldPrice:0,
         tier:(m.tier === "free" ? "free" : "premium"),
-        color:"#23304d", poster:catalogPoster(m), featured:true, badge:"", desc:"" });
+        color:"#23304d", poster:catalogPoster(m), previewUrl:m.previewUrl || m.previewPath || "",
+        featured:true, badge:"", desc:"" });
       changed = true;
       return;
     }
     if(m.price != null && Number(p.price) !== Number(m.price)){ p.price = Number(m.price); changed = true; }
     if(m.category && p.category !== m.category){ p.category = m.category; p.categories = [m.category]; changed = true; }
     if(m.title && p.title !== m.title){ p.title = m.title; changed = true; }
+    var livePreview = m.previewUrl || m.previewPath || "";
+    if(livePreview && p.previewUrl !== livePreview){ p.previewUrl = livePreview; changed = true; }
     var livePoster = catalogPoster(m);
     if(livePoster && p.poster !== livePoster){ p.poster = livePoster; changed = true; }
     if((m.tier === "free" || m.tier === "premium") && p.tier !== m.tier){
