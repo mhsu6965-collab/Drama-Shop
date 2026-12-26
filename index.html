@@ -12,11 +12,11 @@
      "version" to the same new unique id, in the same commit. Open shops
      then reload themselves to ?v=<new id> (Telegram hash/initData kept),
      so buyers never need a manual refresh or cache clear. -->
-<meta name="build-id" content="20261226-153346-16642a">
+<meta name="build-id" content="20261226-153656-47132d">
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-153346-16642a";
+var BUILD_ID = "20261226-153656-47132d";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -647,7 +647,15 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
 .preview-btn svg{width:13px;height:13px;flex:none}
 .preview-btn:active{transform:scale(.98)}
 .btn-glass.preview-hero{border:1.5px solid var(--free);color:#5eeaa0;font-weight:800}
-.btn-glass.preview-hero svg{width:13px;height:13px}
+.btn-glass.preview-hero svg{width:13px;height:13px;flex:none}
+/* Hero CTA: price + cart/detail on row 1, preview full-width on row 2 so its
+   full label is never clipped at the slide edge (Yoon screenshot 2026-12-26) */
+.hero-cta{flex-wrap:wrap;justify-content:flex-start;gap:7px}
+.hero-cta .hero-price{margin-right:auto}
+.hero-cta .btn-accent,.hero-cta .btn-glass{padding:8px 10px;flex:0 1 auto;min-width:0}
+.btn-glass.preview-hero{order:4;flex:1 1 100%;display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;background:rgba(6,20,12,.55);white-space:normal;
+  text-align:center;line-height:1.5}
 .ghost-btn.preview-big{background:color-mix(in srgb,var(--free) 16%,var(--surface));color:var(--free);border:1.5px solid var(--free);font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px}
 .ghost-btn.preview-big svg{width:15px;height:15px}
 .btn-accent.watch-big{background:var(--free);color:var(--free-text)}
