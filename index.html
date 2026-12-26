@@ -700,13 +700,6 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
           </div>
         </div>
 
-        <div class="field" id="fTxn">
-          <label for="inTxn">Transaction No နောက်ဆုံး ဂဏန်း ၄ လုံး</label>
-          <input id="inTxn" class="txn-input" type="text" inputmode="numeric" autocomplete="off"
-            maxlength="4" placeholder="1234" aria-describedby="txnErr">
-          <div class="err" id="txnErr">Transaction No ရဲ့ နောက်ဆုံး ဂဏန်း ၄ လုံး ထည့်ပေးပါ။</div>
-        </div>
-
         <div class="field" id="fShot">
           <label>ငွေလွှဲ Screenshot ပုံ</label>
           <button type="button" class="upload-box" id="shotPickBtn">
@@ -730,7 +723,7 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
           <span id="orderBtnLabel">Done — အော်ဒါတင်မည်</span>
         </button>
-        <p class="note" style="text-align:center;margin-top:12px">Done နှိပ်တာနဲ့ Bot chat ပွင့်လာပြီး order က Bot ဆီ တန်းရောက်ပါမည် — ဆိုင်ကို ဘယ်ခလုတ်ကနေ ဖွင့်ဖွင့် ရပါတယ် (Start ခလုတ် ပေါ်လာရင် နှိပ်ပေးပါ)။ ငွေလွှဲ Screenshot ပုံ Bot chat ထဲ မပေါ်သေးရင် အဲဒီ chat မှာ ဆက်ပို့ပေးပါ — စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။</p>
+        <p class="note" style="text-align:center;margin-top:12px">Done နှိပ်တာနဲ့ order + ငွေလွှဲ Screenshot ပုံ Bot ဆီ တန်းရောက်ပါမည် — ဆိုင်ကို ဘယ်ခလုတ်ကနေ ဖွင့်ဖွင့် ရပါတယ်။ စစ်ပြီးရင် Video တွေ Bot chat ထဲ ပို့ပေးပါမည်။</p>
       </form>
     </div>
   </div>
@@ -1743,16 +1736,7 @@ document.querySelectorAll('input[name="pay"]').forEach(function(r){
 });
 $("copyPaymentWord").addEventListener("click", function(){ copyText("Payment", "“Payment” ကူးယူပြီးပြီ"); });
 
-/* ---------- transaction last-4 + payment screenshot ---------- */
-function txnValue(){
-  return $("inTxn").value.replace(/[၀-၉]/g, function(c){ return "၀၁၂၃၄၅၆၇၈၉".indexOf(c); })
-    .replace(/\D/g, "").slice(0, 4);
-}
-$("inTxn").addEventListener("input", function(){
-  var v = txnValue();
-  if($("inTxn").value !== v) $("inTxn").value = v;
-  if(v.length === 4) $("fTxn").classList.remove("bad");
-});
+/* ---------- payment screenshot (order + screenshot only) ---------- */
 function renderShot(){
   var has = !!paymentShot;
   $("shotPickBtn").style.display = has ? "none" : "";
@@ -1780,13 +1764,13 @@ $("shotFile").addEventListener("change", function(e){
     var img = new Image();
     img.onload = function(){
       /* ပုံကို လျှော့ပြီး သိမ်းတယ် — စာဖတ်လို့ရတဲ့ အရွယ်တော့ ထားတယ် */
-      var max = 900, w = img.naturalWidth, h = img.naturalHeight;
+      var max = 800, w = img.naturalWidth, h = img.naturalHeight;
       var scale = Math.min(1, max / Math.max(w, h));
       var cv = document.createElement("canvas");
       cv.width = Math.max(1, Math.round(w * scale));
       cv.height = Math.max(1, Math.round(h * scale));
       cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-      paymentShot = { name:f.name, dataUrl:cv.toDataURL("image/jpeg", 0.72) };
+      paymentShot = { name:f.name, dataUrl:cv.toDataURL("image/jpeg", 0.65) };
       renderShot(); haptic("light");
     };
     img.onerror = function(){ toast("ပုံ ဖွင့်လို့ မရပါ — တခြားပုံ စမ်းကြည့်ပါ"); };
@@ -1813,7 +1797,7 @@ function buildOrder(){
     payment:pay,
     pay_to:{ number: pay === "KBZPay" ? settings.kbzNum : settings.waveNum,
              name:   pay === "KBZPay" ? settings.kbzName : settings.waveName },
-    transaction_last4: txnValue(),
+    transaction_last4: "",
     payment_screenshot: paymentShot
       ? { attached:true, name:paymentShot.name, data_url:paymentShot.dataUrl }
       : { attached:false },
@@ -1831,7 +1815,6 @@ function orderText(o){
   lines.push("ငွေချေနည်း: " + o.payment
     + (o.pay_to && o.pay_to.number ? " (" + o.pay_to.number
        + (o.pay_to.name ? " · " + o.pay_to.name : "") + ")" : ""));
-  lines.push("Transaction No နောက်ဆုံး ၄ လုံး: " + o.transaction_last4);
   lines.push("ငွေလွှဲ Screenshot: " + (o.payment_screenshot && o.payment_screenshot.attached
     ? "ထည့်ထားသည်" : "မထည့်ရသေး"));
   return lines.join("\n");
@@ -1890,9 +1873,9 @@ function orderWire(order){
 function orderEndpoint(){
   if(typeof window.submitShopOrder === "function")
     return { fn: window.submitShopOrder };
-  var url = String(window.SHOP_ORDER_ENDPOINT
-    || (typeof window.submitShopOrder === "string" ? window.submitShopOrder : "")
-    || settings.orderEndpoint || "https://drama-shop-order.thetphyo77790.workers.dev/submitShopOrder").trim();
+  /* သိမ်းထားတဲ့ ဆက်တင်ဟောင်းမှာ endpoint အလွဲ/အဟောင်း ပါနေရင်
+     order မရောက်ဘဲ ပျောက်တတ်လို့ သိပြီးသား endpoint ကိုပဲ သုံးတယ် */
+  var url = "https://drama-shop-order.thetphyo77790.workers.dev/submitShopOrder";
   if(/^https:\/\//i.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)([:\/]|$)/i.test(url))
     return { url: url };
   return null;
@@ -1905,11 +1888,11 @@ function orderStartParam(order){
   }).join("-");
   var pay = order.payment === "WavePay" ? "W" : "K";
   var stamp = String(order.code || "").replace(/\D/g, "");
-  var param = ["order", ids, order.total, pay, order.transaction_last4, stamp].join("_");
+  var param = ["order", ids, order.total, pay, "0000", stamp].join("_");
   if(param.length > 64)
-    param = ["order", ids, order.total, pay, order.transaction_last4, stamp.slice(-6)].join("_");
+    param = ["order", ids, order.total, pay, "0000", stamp.slice(-6)].join("_");
   if(param.length > 64)  /* total ကို Bot က ids ကနေ ပြန်တွက်နိုင်တယ် */
-    param = ["order", ids, 0, pay, order.transaction_last4, stamp.slice(-6)].join("_");
+    param = ["order", ids, 0, pay, "0000", stamp.slice(-6)].join("_");
   return param.length <= 64 ? param : null;
 }
 function orderDeepLink(order){
@@ -1923,8 +1906,10 @@ function postOrderToBackend(endpoint, order){
     user: (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null,
     bot: botUsername(),
     code: order.code, total: order.total, currency: order.currency,
-    payment: order.payment, transaction_last4: order.transaction_last4,
-    items: order.items,
+    payment: order.payment, transaction_last4: "",
+    items: order.items.map(function(it){
+      return { id:it.id, title:it.title, episodes:it.episodes, price:it.price };
+    }),
     order: orderPayload(order, false),
     screenshot_data_url: (order.payment_screenshot && order.payment_screenshot.data_url) || null,
     start_param: orderStartParam(order),
@@ -1942,7 +1927,9 @@ function postOrderToBackend(endpoint, order){
   var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
   return fetch(endpoint.url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    /* text/plain = simple request, CORS preflight မလိုဘူး —
+       Telegram WebView / VPN မှာ preflight ပိတ်ခံရရင် order ပျောက်တယ် */
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
     body: JSON.stringify(payload),
     signal: ctrl ? ctrl.signal : undefined
   }).then(function(res){
@@ -1965,7 +1952,6 @@ var lastOrderShotUrl = "", lastOrderDeepLink = "", lastSummaryMode = "";
 function showOrderSummary(order, mode){
   lastSummaryMode = mode;
   cart = {};
-  $("inTxn").value = "";
   clearShot();
   renderShop(); renderCart();
   lastOrderShotUrl = (order.payment_screenshot && order.payment_screenshot.data_url) || "";
@@ -1993,7 +1979,7 @@ function resetOrderBtn(){
   $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
 }
 function clearAfterOrder(){
-  cart = {}; $("inTxn").value = ""; clearShot();
+  cart = {}; clearShot();
   lastSubmittedSig = ""; lastSubmittedOrder = null;
   renderShop(); renderCart(); closeSheets();
 }
@@ -2024,21 +2010,18 @@ function deliverViaDeepLink(order){
 function submitOrder(){
   if(orderSending) return;
   if(cartCount() === 0){ toast("ခြင်းတောင်း ဗလာဖြစ်နေပါတယ်"); return; }
-  var txnOk = /^\d{4}$/.test(txnValue());
   var shotOk = !!paymentShot;
-  $("fTxn").classList.toggle("bad", !txnOk);
   $("fShot").classList.toggle("bad", !shotOk);
-  if(!txnOk || !shotOk){
-    toast(!txnOk ? "Transaction No နောက်ဆုံး ၄ လုံး ထည့်ပေးပါ"
-                 : "ငွေလွှဲ Screenshot ပုံ ထည့်ပေးပါ");
+  if(!shotOk){
+    toast("ငွေလွှဲ Screenshot ပုံ ထည့်ပေးပါ");
     haptic("medium");
-    ($( !txnOk ? "inTxn" : "shotPickBtn" )).focus();
+    $("shotPickBtn").focus();
     return;
   }
   /* Bot chat ကနေ ပြန်လာပြီး Done ထပ်နှိပ်မိရင် order code အတူတူပဲ
      ပြန်သုံးတယ် — Bot ဘက်က dedupe လုပ်လို့ရအောင်။ */
   var sig = cartIds().join(",") + "|" + cartTotal() + "|" + selectedPay()
-    + "|" + txnValue() + "|" + (paymentShot ? paymentShot.dataUrl.length : 0);
+    + "|" + (paymentShot ? paymentShot.dataUrl.length : 0);
   var order;
   if(sig === lastSubmittedSig && lastSubmittedOrder){
     order = lastSubmittedOrder;
@@ -2070,9 +2053,12 @@ function submitOrder(){
         showOrderSummary(order, "sent");
       }
     }, function(){
-      resetOrderBtn();
-      toast("Order မရောက်သေးပါ — အင်တာနက်စစ်ပြီး Done ထပ်နှိပ်ပါ (Screenshot ပါမှ ပို့မည်)");
+      /* Backend POST မအောင်မြင်ရင် dead-end မထားဘူး — deep link နဲ့
+         order ကို Bot ဆီ တန်းပို့တယ်၊ Screenshot ကို summary sheet ကနေ
+         Bot chat မှာ ဆက်ပို့ခိုင်းတယ် (အဲဒီပုံက ဒီ order နဲ့ တွဲမိမယ်) */
+      toast("Order ကို Bot chat ကနေ ပို့နေပြီ — Screenshot ပုံကို အဲဒီ chat မှာ ဆက်ပို့ပေးပါ");
       haptic("medium");
+      deliverViaDeepLink(order);
     });
     return;
   }
@@ -2520,7 +2506,7 @@ function renderAdminOrders(){
       + esc(o.items.map(function(it){ return it.title; }).join("၊ ")) + '\n'
       + esc(o.payment)
       + (o.pay_to && o.pay_to.number ? ' · ' + esc(o.pay_to.number) : "")
-      + (o.transaction_last4 ? '\nTransaction No နောက်ဆုံး ၄ လုံး: ' + esc(o.transaction_last4) : "")
+      + (o.transaction_last4 && o.transaction_last4 !== "0000" ? '\nTransaction No နောက်ဆုံး ၄ လုံး: ' + esc(o.transaction_last4) : "")
       + '\nငွေလွှဲ Screenshot: '
       + (o.payment_screenshot && o.payment_screenshot.attached ? "ထည့်ထားသည်" : "မပါ")
       + (when ? '\n' + esc(when) : "")
