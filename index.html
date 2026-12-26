@@ -1899,6 +1899,142 @@ function orderDeepLink(order){
   var param = orderStartParam(order);
   return param ? "https://t.me/" + botUsername() + "?start=" + param : null;
 }
+/* ---------- pending order: Screenshot ပုံ လုံးဝ မပျောက်အောင် ----------
+   ပြဿနာ (2026-12-26): Worker ဆီ POST က network/VPN/WebView ကြောင့်
+   ချက်ချင်း fail ဖြစ်ရင် deep-link order ပဲ Bot ဆီရောက်ပြီး Screenshot
+   ပုံက ပျောက်သွားတယ် (hasScreenshot=false)။ Mini App ပိတ်လိုက်ရင်လည်း
+   ပို့နေဆဲ fetch က ပြတ်သွားနိုင်တယ်။
+   ဖြေရှင်းနည်း: ပထမ POST မစခင် order payload အကုန် (Screenshot ပုံ
+   အပါ) ကို localStorage "dramaShopPendingOrderV1" ထဲ အရင်သိမ်းတယ်။
+   Worker က {ok:true, queued:true} ပြန်မှသာ ရှင်းတယ်။ မအောင်မြင်ရင်
+   pending ကျန်နေပြီး ဆိုင်ပြန်ဖွင့်ချိန် / page ပြန်ပေါ်ချိန် / လိုင်း
+   ပြန်ကောင်းချိန်မှာ အလိုအလျောက် ပြန်ပို့တယ် (Backend က code နဲ့
+   dedupe လုပ်ထားလို့ ထပ်ပို့တာ စိတ်ချရတယ်)။ */
+var PENDING_ORDER_KEY = "dramaShopPendingOrderV1";
+var orderPostInFlight = null, orderPostCode = "";
+function persistPendingOrder(payload){
+  try{
+    localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
+      saved_at: new Date().toISOString(), payload: payload
+    }));
+    return true;
+  }catch(e){
+    /* quota ပြည့်တာ စသဖြင့် သိမ်းမရရင်လည်း POST ကို ဆက်ပို့တယ် —
+       သိမ်းမရတာနဲ့ order ကို မရပ်ဘူး */
+    return false;
+  }
+}
+function readPendingOrder(){
+  try{
+    var raw = localStorage.getItem(PENDING_ORDER_KEY);
+    if(!raw) return null;
+    var data = JSON.parse(raw);
+    var payload = (data && data.payload) ? data.payload : data;
+    return (payload && payload.code) ? payload : null;
+  }catch(e){ return null; }
+}
+function clearPendingOrder(code){
+  try{
+    var pending = readPendingOrder();
+    /* queued ဖြစ်တဲ့ order နဲ့ code တူမှသာ ရှင်းတယ် — နောက်မှ
+       ထပ်တင်ထားတဲ့ order အသစ်ရဲ့ pending ကို မဖျက်မိအောင် */
+    if(!code || (pending && pending.code === code))
+      localStorage.removeItem(PENDING_ORDER_KEY);
+  }catch(e){}
+}
+function hasPendingOrder(){ return !!readPendingOrder(); }
+function postPayloadToBackend(endpoint, payload){
+  if(orderPostInFlight){
+    if(orderPostCode === payload.code) return orderPostInFlight;
+    /* တခြား order ပို့နေဆဲဆိုရင် ပြီးမှသာ ဒီ order ကို ပို့တယ် */
+    return orderPostInFlight.catch(function(){}).then(function(){
+      return postPayloadToBackend(endpoint, payload);
+    });
+  }
+  function check(r){
+    /* Worker က queue ထဲ ရောက်ပြီလို့ အတည်ပြုမှသာ အောင်မြင်တယ် —
+       ok:true ပဲပါပြီး queued မပါရင် pending ကို မရှင်းဘူး */
+    if(r && r.ok === true && r.queued === true) return r;
+    throw new Error("submitShopOrder not queued");
+  }
+  var attempt = 0;
+  function tryOnce(){
+    attempt++;
+    var p;
+    if(endpoint.fn){
+      p = Promise.resolve().then(function(){ return endpoint.fn(payload); });
+    }else{
+      var body = JSON.stringify(payload);
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 30000) : null;
+      var opts = {
+        method: "POST",
+        /* text/plain = simple request, CORS preflight မလိုဘူး —
+           Telegram WebView / VPN မှာ preflight ပိတ်ခံရရင် order ပျောက်တယ် */
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: body,
+        signal: ctrl ? ctrl.signal : undefined
+      };
+      /* keepalive: Mini App ပိတ်သွားလည်း request ဆက်သွားအောင်။
+         ဒါပေမဲ့ browser က keepalive body ကို 64KB ကန့်သတ်ထားလို့
+         Screenshot ပုံပါတဲ့ body ကြီးရင် keepalive ထည့်လိုက်တာနဲ့
+         fetch ကိုယ်တိုင် fail ဖြစ်မယ် — body သေးမှသာ ထည့်တယ်။
+         body ကြီးရင်လည်း pending သိမ်းထားပြီးသားမို့ ပြန်ပို့လို့ရတယ်။ */
+      if(body.length < 60000) opts.keepalive = true;
+      p = fetch(endpoint.url, opts).then(function(res){
+        if(timer) clearTimeout(timer);
+        if(!res.ok) throw new Error("submitShopOrder HTTP " + res.status);
+        return res.json();
+      }, function(err){
+        if(timer) clearTimeout(timer);
+        throw err;
+      });
+    }
+    return p.then(check).catch(function(err){
+      if(attempt < 5){
+        var wait = Math.min(800 * Math.pow(2, attempt - 1), 6000);
+        return new Promise(function(r){ setTimeout(r, wait); }).then(tryOnce);
+      }
+      throw err;
+    });
+  }
+  orderPostCode = payload.code;
+  orderPostInFlight = tryOnce().then(function(r){
+    orderPostInFlight = null; orderPostCode = "";
+    clearPendingOrder(payload.code);
+    return r;
+  }, function(err){
+    orderPostInFlight = null; orderPostCode = "";
+    /* pending ကို မရှင်းဘူး — ဆိုင်ပြန်ဖွင့်/လိုင်းကောင်းရင် ပြန်ပို့မယ် */
+    throw err;
+  });
+  return orderPostInFlight;
+}
+function retryPendingOrder(){
+  if(orderPostInFlight) return orderPostInFlight;
+  var payload = readPendingOrder();
+  if(!payload) return null;
+  var endpoint = orderEndpoint();
+  if(!endpoint) return null;
+  /* initData အဟောင်းက သက်တမ်းကုန်နိုင်လို့ အသစ်ရရင် လဲသုံးတယ် —
+     ဒါပေမဲ့ user တူမှသာ (တခြားသူ ဖွင့်မိရင် order မလွဲအောင်) */
+  var freshUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+  if(tg && tg.initData &&
+     (!payload.user || !freshUser || String(payload.user.id) === String(freshUser.id))){
+    payload.initData = tg.initData;
+    if(freshUser) payload.user = freshUser;
+    persistPendingOrder(payload);
+  }
+  return postPayloadToBackend(endpoint, payload).then(function(){
+    toast("ယခင် order ရဲ့ ငွေလွှဲ Screenshot ပုံ ပို့ပြီးပါပြီ");
+  }, function(){
+    /* မအောင်မြင်သေးဘူး — pending ကျန်နေတယ်၊ နောက် trigger မှာ ပြန်စမ်းမယ် */
+  });
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible") retryPendingOrder();
+});
+window.addEventListener("online", function(){ retryPendingOrder(); });
 function postOrderToBackend(endpoint, order){
   var payload = {
     type: "submitShopOrder",
@@ -1915,34 +2051,10 @@ function postOrderToBackend(endpoint, order){
     start_param: orderStartParam(order),
     created_at: order.created_at
   };
-  function check(r){
-    if(r === false || (r && r.ok === false)) throw new Error("submitShopOrder rejected");
-    return r;
-  }
-  if(endpoint.fn) return Promise.resolve(endpoint.fn(payload)).then(check);
-  var attempt = 0;
-  function tryFetch(){
-    attempt++;
-  var ctrl = ("AbortController" in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
-  return fetch(endpoint.url, {
-    method: "POST",
-    /* text/plain = simple request, CORS preflight မလိုဘူး —
-       Telegram WebView / VPN မှာ preflight ပိတ်ခံရရင် order ပျောက်တယ် */
-    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-    body: JSON.stringify(payload),
-    signal: ctrl ? ctrl.signal : undefined
-  }).then(function(res){
-    if(timer) clearTimeout(timer);
-    if(!res.ok) throw new Error("submitShopOrder HTTP " + res.status);
-    return res.json().catch(function(){ return { ok:true }; });
-  }).then(check, function(err){
-    if(timer) clearTimeout(timer);
-    if(attempt < 3) return new Promise(function(r){ setTimeout(r, 1500*attempt); }).then(tryFetch);
-    throw err;
-  });
-  }
-  return tryFetch();
+  /* ပထမ POST မစခင် အရင်သိမ်းတယ် — POST fail ဖြစ်ဖြစ် App ပိတ်သွားသွား
+     Screenshot ပုံ မပျောက်ဘူး */
+  persistPendingOrder(payload);
+  return postPayloadToBackend(endpoint, payload);
 }
 
 /* Telegram ပြင်ပက (browser ကနေ) ဖွင့်ထားရင် auto ပို့လို့ မရဘူး —
@@ -1951,16 +2063,19 @@ function postOrderToBackend(endpoint, order){
 var lastOrderShotUrl = "", lastOrderDeepLink = "", lastSummaryMode = "";
 function showOrderSummary(order, mode){
   lastSummaryMode = mode;
-  cart = {};
-  clearShot();
+  if(mode === "sent"){ cart = {}; clearShot(); }
+  /* fallback ဆိုရင် cart + Screenshot ကို မရှင်းဘူး — pending payload
+     သိမ်းထားတဲ့အပြင် ဒီ session ထဲမှာလည်း ပုံ ကျန်နေအောင် */
   renderShop(); renderCart();
   lastOrderShotUrl = (order.payment_screenshot && order.payment_screenshot.data_url) || "";
   lastOrderDeepLink = orderDeepLink(order) || ("https://t.me/" + botUsername());
   $("summaryNote").textContent = mode === "sent"
     ? "Order ရောက်ပြီးပါပြီ။ Bot chat ဖွင့်ပြီး Start နှိပ်ပါ — order အချက်အလက် chat ထဲ တန်းပေါ်မည်၊ ငွေလွှဲ Screenshot ပုံက တစ်မိနစ်အတွင်း အဲဒီ chat ထဲ ရောက်လာမည်။ စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။"
     : "Bot chat ပွင့်မလာရင် အောက်က ခလုတ်ကို နှိပ်ပါ — order က @" + botUsername()
-      + " ဆီ တန်းရောက်ပါမည်။ ပြီးရင် ငွေလွှဲ Screenshot ပုံကို အဲဒီ Bot chat မှာ ဆက်ပို့ပေးပါ"
-      + " (ပုံကို ဒီကနေ Download လုပ်ပြီးလည်း ပို့နိုင်ပါတယ်)။ စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။";
+      + " ဆီ ရောက်ပါမည်။ ဒါပေမဲ့ ငွေလွှဲ Screenshot ပုံကတော့ အခုထိ မရောက်သေးပါဘူး —"
+      + " ဆိုင်ကို ပြန်ဖွင့်တဲ့အခါ ဒါမှမဟုတ် လိုင်းပြန်ကောင်းလာတဲ့အခါ ပုံကို အလိုအလျောက် ပြန်ပို့ပေးပါမည်။"
+      + " စိတ်ချချင်ရင် ပုံကို ဒီကနေ Download လုပ်ပြီး Bot chat မှာ ကိုယ်တိုင်လည်း ပို့နိုင်ပါတယ်။"
+      + " စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။";
   $("summaryBox").textContent = lastOrderText;
   $("summaryShot").hidden = !lastOrderShotUrl;
   if(lastOrderShotUrl) $("summaryShotImg").src = lastOrderShotUrl;
@@ -1978,6 +2093,12 @@ function resetOrderBtn(){
   $("orderBtnLabel").textContent = "Done — အော်ဒါတင်မည်";
 }
 function clearAfterOrder(){
+  if(hasPendingOrder()){
+    /* Screenshot ပုံ မရောက်သေးဘူး — cart/ပုံကို မရှင်းဘဲ ထားတယ်၊
+       pending payload က ဆိုင်ပြန်ဖွင့်ရင် အလိုအလျောက် ပြန်ပို့မယ် */
+    renderShop(); renderCart(); closeSheets();
+    return;
+  }
   cart = {}; clearShot();
   lastSubmittedSig = ""; lastSubmittedOrder = null;
   renderShop(); renderCart(); closeSheets();
@@ -2053,9 +2174,10 @@ function submitOrder(){
       }
     }, function(){
       /* Backend POST မအောင်မြင်ရင် dead-end မထားဘူး — deep link နဲ့
-         order ကို Bot ဆီ တန်းပို့တယ်၊ Screenshot ကို summary sheet ကနေ
-         Bot chat မှာ ဆက်ပို့ခိုင်းတယ် (အဲဒီပုံက ဒီ order နဲ့ တွဲမိမယ်) */
-      toast("Order ကို Bot chat ကနေ ပို့နေပြီ — Screenshot ပုံကို အဲဒီ chat မှာ ဆက်ပို့ပေးပါ");
+         order ကို Bot ဆီ တန်းပို့တယ်။ Screenshot ပုံက pending payload
+         အဖြစ် သိမ်းထားပြီးသားမို့ ဆိုင်ပြန်ဖွင့်/လိုင်းကောင်းရင်
+         အလိုအလျောက် ပြန်ပို့မယ် — ပုံ ရောက်ပြီလို့ မပြောဘူး */
+      toast("Screenshot ပုံ မရောက်သေးပါ — ဆိုင်ပြန်ဖွင့်/လိုင်းကောင်းရင် အလိုအလျောက် ပြန်ပို့မည်");
       haptic("medium");
       deliverViaDeepLink(order);
     });
@@ -2664,6 +2786,7 @@ renderShop();
 renderCart();
 renderPayInfo();
 fetchLiveCatalog();
+retryPendingOrder();
 </script>
 </body>
 </html>
