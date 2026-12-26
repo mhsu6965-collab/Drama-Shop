@@ -1957,8 +1957,7 @@ function showOrderSummary(order, mode){
   lastOrderShotUrl = (order.payment_screenshot && order.payment_screenshot.data_url) || "";
   lastOrderDeepLink = orderDeepLink(order) || ("https://t.me/" + botUsername());
   $("summaryNote").textContent = mode === "sent"
-    ? "Order ရောက်ပြီးပါပြီ။ ငွေလွှဲ Screenshot ပုံကို @" + botUsername()
-      + " Bot chat ထဲမှာ ပို့ထားပါတယ် — အဲဒီ chat မှာ ကြည့်ပါ။ စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။"
+    ? "Order ရောက်ပြီးပါပြီ။ Bot chat ဖွင့်ပြီး Start နှိပ်ပါ — order အချက်အလက် chat ထဲ တန်းပေါ်မည်၊ ငွေလွှဲ Screenshot ပုံက တစ်မိနစ်အတွင်း အဲဒီ chat ထဲ ရောက်လာမည်။ စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။"
     : "Bot chat ပွင့်မလာရင် အောက်က ခလုတ်ကို နှိပ်ပါ — order က @" + botUsername()
       + " ဆီ တန်းရောက်ပါမည်။ ပြီးရင် ငွေလွှဲ Screenshot ပုံကို အဲဒီ Bot chat မှာ ဆက်ပို့ပေးပါ"
       + " (ပုံကို ဒီကနေ Download လုပ်ပြီးလည်း ပို့နိုင်ပါတယ်)။ စစ်ပြီးရင် Private Channel Invite Link ပို့ပေးပါမည်။";
@@ -1966,7 +1965,7 @@ function showOrderSummary(order, mode){
   $("summaryShot").hidden = !lastOrderShotUrl;
   if(lastOrderShotUrl) $("summaryShotImg").src = lastOrderShotUrl;
   var sendBtn = $("sendOrderBotBtn");
-  sendBtn.href = mode === "sent" ? ("https://t.me/" + botUsername()) : lastOrderDeepLink;
+  sendBtn.href = lastOrderDeepLink;
   sendBtn.textContent = mode === "sent" ? "Bot chat ဖွင့်ကြည့်မည်" : "Bot chat မှာ Order ပို့မည်";
   $("downloadShotBtn").hidden = !lastOrderShotUrl;
   openSheet("summarySheet");
@@ -2044,7 +2043,7 @@ function submitOrder(){
     postOrderToBackend(endpoint, order).then(function(){
       resetOrderBtn();
       if(inTelegram){
-        openBotLink("https://t.me/" + botUsername());
+        openBotLink(orderDeepLink(order) || ("https://t.me/" + botUsername()));
         setTimeout(function(){
           if(document.visibilityState === "visible") showOrderSummary(order, "sent");
           else clearAfterOrder();
@@ -2083,7 +2082,8 @@ $("sendOrderBotBtn").addEventListener("click", function(e){
   setTimeout(function(){
     if(document.visibilityState !== "visible") return;
     if(lastSummaryMode === "sent"){
-      try{ tg.close(); }catch(err){}
+      tgPostEvent("web_app_open_tg_link",
+        { path_full: String(lastOrderDeepLink).replace(/^https?:\/\/t\.me\/?/, "") });
     }else{
       toast("Bot chat မပွင့်ရင် အော်ဒါကူးပြီး @"+botUsername()+" မှာ ပို့ပေးပါ");
     }
