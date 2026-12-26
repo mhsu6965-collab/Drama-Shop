@@ -16,7 +16,7 @@
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-174320-37a38b";
+var BUILD_ID = "20261226-174629-ebfe5f";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -648,13 +648,13 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
 .preview-btn:active{transform:scale(.98)}
 .btn-glass.preview-hero{border:1.5px solid var(--free);color:#5eeaa0;font-weight:800}
 .btn-glass.preview-hero svg{width:13px;height:13px;flex:none}
-/* Hero CTA: price + cart/detail on row 1, preview full-width on row 2 so its
-   full label is never clipped at the slide edge (Yoon screenshot 2026-12-26) */
+/* Hero CTA: short preview label, compact inline so it does not cover poster
+   (Yoon screenshot 2026-12-26) */
 .hero-cta{flex-wrap:wrap;justify-content:flex-start;gap:7px}
 .hero-cta .hero-price{margin-right:auto}
 .hero-cta .btn-accent,.hero-cta .btn-glass{padding:8px 10px;flex:0 1 auto;min-width:0}
-.btn-glass.preview-hero{order:4;flex:1 1 100%;display:inline-flex;align-items:center;
-  justify-content:center;gap:6px;background:rgba(6,20,12,.55);white-space:normal;
+.btn-glass.preview-hero{display:inline-flex;align-items:center;
+  justify-content:center;gap:6px;background:rgba(6,20,12,.55);white-space:nowrap;
   text-align:center;line-height:1.5}
 .ghost-btn.preview-big{background:color-mix(in srgb,var(--free) 16%,var(--surface));color:var(--free);border:1.5px solid var(--free);font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px}
 .ghost-btn.preview-big svg{width:15px;height:15px}
@@ -1373,7 +1373,7 @@ function addBtnHTML(p, big){
 function previewBtnHTML(p, cls){
   if(isFree(p)) return "";
   return '<button class="' + (cls||"preview-btn") + '" data-preview="' + esc(p.id) + '" aria-label="အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့">'
-    + ICON_PLAY + 'အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့</button>';
+    + ICON_PLAY + 'အစမ်းကြည့်ရန်</button>';
 }
 /* ---------- hero ---------- */
 function featuredList(){
@@ -1684,7 +1684,7 @@ function openDetail(id){
         + (p.oldPrice > p.price ? '<p class="note" style="margin-top:0">မူလဈေး <s>' + fmt(p.oldPrice) + '</s></p>' : "")
         + '<p class="note">ငွေချေပြီးတာနဲ့ Private Telegram Channel ထဲ ထည့်ပေးပြီး အပိုင်းအကုန် ကြည့်လို့ရပါမည်။</p>'
         + '<button class="ghost-btn preview-big" data-preview="' + esc(p.id) + '">' + ICON_PLAY
-        + 'အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့</button>'
+        + 'အစမ်းကြည့်ရန်</button>'
         + '<p class="note" style="text-align:center;margin-top:7px">Public Channel @relaxspace11122 မှာ အစမ်းကြည့်နိုင်ပါတယ်။</p>'
         + '<div class="btn-row">'
         + '<button class="ghost-btn" data-add="' + esc(p.id) + '">' + (inCart ? "ခြင်းထဲ ရှိပြီးသား ✓" : "ခြင်းထဲ ထည့်မည်") + '</button>'
