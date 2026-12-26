@@ -1042,7 +1042,7 @@ function makeTelegramBridge(initData){
     sendData: function(data){ tgPostEvent("web_app_data_send", { data: String(data) }); },
     close: function(){ tgPostEvent("web_app_close"); },
     openTelegramLink: function(url){
-      var path = String(url || "").replace(/^https?:\/\/t\.me/, "");
+      var path = String(url || "").replace(/^https?:\/\/t\.me\/?/, "");
       tgPostEvent("web_app_open_tg_link", { path_full: path });
     }
   };
@@ -1241,8 +1241,10 @@ function openBotLink(url){
     try{ tg.openTelegramLink(url); return true; }catch(e){}
   }
   if(inTelegram){
+    /* path_full ကို ရှေ့ slash မပါဘဲ ပို့ရတယ် — slash ပါရင်
+       Telegram က link ကို တိတ်တိတ်လေး လျစ်လျူရှုလိုက်တယ် */
     tgPostEvent("web_app_open_tg_link",
-      { path_full: String(url).replace(/^https?:\/\/t\.me/, "") });
+      { path_full: String(url).replace(/^https?:\/\/t\.me\/?/, "") });
     return true;
   }
   return !!window.open(url, "_blank", "noopener");
@@ -1645,7 +1647,7 @@ function openPreviewChannel(){
     try{ tg.openTelegramLink(url); return; }catch(e){}
   }
   if(inTelegram){
-    tgPostEvent("web_app_open_tg_link", { path_full:"/" + PREVIEW_CHANNEL });
+    tgPostEvent("web_app_open_tg_link", { path_full: PREVIEW_CHANNEL });
     return;
   }
   window.open(url, "_blank", "noopener");
@@ -1959,8 +1961,9 @@ function postOrderToBackend(endpoint, order){
 /* Telegram ပြင်ပက (browser ကနေ) ဖွင့်ထားရင် auto ပို့လို့ မရဘူး —
    အဲဒီအခါမှပဲ ဒီ အကျဉ်းချုပ် sheet ကို ပြတယ်။ Telegram ထဲမှာတော့
    Done နှိပ်တာနဲ့ တန်းပို့ တန်းပိတ်မို့ ဒီ sheet ကို လုံးဝ မပြဘူး။ */
-var lastOrderShotUrl = "", lastOrderDeepLink = "";
+var lastOrderShotUrl = "", lastOrderDeepLink = "", lastSummaryMode = "";
 function showOrderSummary(order, mode){
+  lastSummaryMode = mode;
   cart = {};
   $("inTxn").value = "";
   clearShot();
@@ -2078,7 +2081,27 @@ function submitOrder(){
 $("orderForm").addEventListener("submit", function(e){ e.preventDefault(); submitOrder(); });
 $("copyOrderBtn").addEventListener("click", function(){ copyText(lastOrderText, "အော်ဒါ ကူးယူပြီးပြီ"); });
 $("sendOrderBotBtn").addEventListener("click", function(e){
-  if(inTelegram){ e.preventDefault(); openBotLink(this.href); }
+  if(!inTelegram) return;
+  e.preventDefault();
+  var url = this.href;
+  openBotLink(url);
+  /* openTelegramLink က တချို့ဖုန်းမှာ တိတ်တိတ်လေး မပွင့်ဘူး —
+     page က ရှေ့မှာ ကျန်နေသေးရင် နောက်တစ်လွှာ ထပ်စမ်းတယ်။
+     Order ရောက်ပြီးသား (sent) ဆိုရင် နောက်ဆုံးအဆင့်အဖြစ်
+     Mini App ကို ပိတ်လိုက်တယ် — Bot chat ထဲ တန်းပြန်ရောက်တယ်။ */
+  setTimeout(function(){
+    if(document.visibilityState !== "visible") return;
+    tgPostEvent("web_app_open_tg_link",
+      { path_full: String(url).replace(/^https?:\/\/t\.me\/?/, "") });
+  }, 700);
+  setTimeout(function(){
+    if(document.visibilityState !== "visible") return;
+    if(lastSummaryMode === "sent"){
+      try{ tg.close(); }catch(err){}
+    }else{
+      toast("Bot chat မပွင့်ရင် အော်ဒါကူးပြီး @"+botUsername()+" မှာ ပို့ပေးပါ");
+    }
+  }, 1600);
 });
 $("downloadShotBtn").addEventListener("click", function(){
   if(!lastOrderShotUrl) return;
