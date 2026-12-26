@@ -7,6 +7,77 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
+<!-- drama-shop-auto-update:start
+     Self-update: every publish MUST bump BUILD_ID below AND version.json
+     "version" to the same new unique id, in the same commit. Open shops
+     then reload themselves to ?v=<new id> (Telegram hash/initData kept),
+     so buyers never need a manual refresh or cache clear. -->
+<meta name="build-id" content="20261226-150558-48af64">
+<script>
+(function(){
+"use strict";
+var BUILD_ID = "20261226-150558-48af64";
+var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
+var checking = false, lastCheck = 0;
+function basePath(){
+  var p = window.location.pathname || "/";
+  if(p.charAt(p.length - 1) === "/") return p;
+  var slash = p.lastIndexOf("/");
+  if(p.slice(slash + 1).indexOf(".") !== -1) return p.slice(0, slash + 1);
+  return p + "/";
+}
+function origin(){
+  return window.location.origin ||
+    (window.location.protocol + "//" + window.location.host);
+}
+function currentV(){
+  try{ return new URLSearchParams(window.location.search).get("v"); }
+  catch(e){ return null; }
+}
+function attempted(){
+  try{ return window.sessionStorage.getItem(ATTEMPT_KEY); }
+  catch(e){ return null; }
+}
+function markAttempted(v){
+  try{ window.sessionStorage.setItem(ATTEMPT_KEY, v); }catch(e){}
+}
+function maybeUpdate(version){
+  if(!version || typeof version !== "string") return;
+  version = version.trim();
+  if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(version)) return;
+  if(version === BUILD_ID) return;
+  if(currentV() === version) return;
+  if(attempted() === version) return;
+  markAttempted(version);
+  var params;
+  try{ params = new URLSearchParams(window.location.search); }
+  catch(e){ params = new URLSearchParams(); }
+  params.set("v", version);
+  window.location.replace(
+    origin() + basePath() + "?" + params.toString() +
+    (window.location.hash || ""));
+}
+function checkForUpdate(){
+  var now = Date.now();
+  if(checking || now - lastCheck < 5000) return;
+  checking = true; lastCheck = now;
+  fetch(basePath() + "version.json?t=" + now,
+        {cache: "no-store", headers: {"Cache-Control": "no-cache"}})
+    .then(function(r){ return (r && r.ok) ? r.json() : null; })
+    .then(function(data){ if(data) maybeUpdate(data.version || data.build); })
+    .catch(function(){})
+    .then(function(){ checking = false; });
+}
+window.__DRAMA_SHOP_BUILD_ID__ = BUILD_ID;
+window.__dramaShopCheckForUpdate = checkForUpdate;
+checkForUpdate();
+window.addEventListener("pageshow", checkForUpdate);
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible") checkForUpdate();
+});
+})();
+</script>
+<!-- drama-shop-auto-update:end -->
 <link rel="icon" href="data:,">
 <title>ဒရာမာ ဆိုင် — Telegram Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
