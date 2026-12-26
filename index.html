@@ -12,11 +12,11 @@
      "version" to the same new unique id, in the same commit. Open shops
      then reload themselves to ?v=<new id> (Telegram hash/initData kept),
      so buyers never need a manual refresh or cache clear. -->
-<meta name="build-id" content="20261226-155844-0cbee9">
+<meta name="build-id" content="20261226-163334-acba3b">
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-155844-0cbee9";
+var BUILD_ID = "20261226-163334-acba3b";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -2696,6 +2696,16 @@ function clearPendingCatalogSync(){
   catalogSyncProtected = false;
   savePendingCatalogSync();
 }
+/* catalog poster: backend publish လုပ်တဲ့ poster (data URL / https) ကို
+   ယူတယ်။ poster မပါရင်/မှားနေရင် ရှိပြီးသား poster ကို မဖျက်ဘူး —
+   poster field မပါတဲ့ catalog အဟောင်းနဲ့လည်း အလုပ်လုပ်တယ်။ */
+function catalogPoster(m){
+  var poster = m.poster || m.poster_data_url || m.posterDataUrl || "";
+  if(typeof poster !== "string" || poster.length > 8000000) return "";
+  if(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(poster)) return poster;
+  if(poster.length <= 2048 && /^https:\/\/[^\s"'<>]+$/.test(poster)) return poster;
+  return "";
+}
 function applyLiveMovies(movies){
   var skip = {};
   if(catalogSyncProtected && pendingCatalogSync)
@@ -2715,13 +2725,15 @@ function applyLiveMovies(movies){
         episodes:Number(m.episodes) || 0,
         price:Number(m.price) || 0, oldPrice:0,
         tier:(m.tier === "free" ? "free" : "premium"),
-        color:"#23304d", poster:"", featured:true, badge:"", desc:"" });
+        color:"#23304d", poster:catalogPoster(m), featured:true, badge:"", desc:"" });
       changed = true;
       return;
     }
     if(m.price != null && Number(p.price) !== Number(m.price)){ p.price = Number(m.price); changed = true; }
     if(m.category && p.category !== m.category){ p.category = m.category; p.categories = [m.category]; changed = true; }
     if(m.title && p.title !== m.title){ p.title = m.title; changed = true; }
+    var livePoster = catalogPoster(m);
+    if(livePoster && p.poster !== livePoster){ p.poster = livePoster; changed = true; }
     if((m.tier === "free" || m.tier === "premium") && p.tier !== m.tier){
       p.tier = m.tier;
       if(p.tier === "free") delete cart[p.id];
