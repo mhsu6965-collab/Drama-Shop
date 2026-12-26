@@ -1864,13 +1864,18 @@ function orderWire(order){
       POST ပို့တယ်: initData + order + Screenshot ပုံ အပါ။ Backend က
       initData စစ်ပြီး admin ကို order အကြောင်းကြား၊ Screenshot ပုံကို
       buyer Bot chat + admin chat ထဲ sendPhoto ပို့ပေးရမယ်။
-   ၂) POST queued အောင်မြင်ရင် order_ deep link ကို လုံးဝ မဖွင့်ဘူး —
-      relay က Screenshot ပုံကို Bot chat ထဲ ပို့မှာမို့ plain Bot chat
-      (https://t.me/DramaEra_Bot) ပဲ ဖွင့်တယ်။ POST မအောင်မြင်ရင်လည်း
-      deep link ကို ချက်ချင်း မဖွင့်ဘူး (Screenshot မပါတဲ့ order +
-      "ပုံပို့ပါ" စာ ဖြစ်သွားလို့) — summary/retry ပြပြီး ၂ မိနစ်ကျော်
-      backoff နဲ့ အလိုအလျောက် ထပ်ပို့တယ်။ အဲဒါမှ မရမှသာ deep link
-      fallback:
+   ၂) instant-order-deep-link-v1: POST queued အောင်မြင်ပြီးမှသာ
+      order_ deep link ကို ဖွင့်တယ် —
+      https://t.me/DramaEra_Bot?start=order_<encoded>
+      နှိပ်တာနဲ့ Bot handler တန်းနိုးပြီး relay က သိမ်းထားတဲ့
+      Screenshot ပုံကို Bot chat ထဲ တန်းဆွဲပို့တယ် (စောင့်စရာ မလို)။
+      code အတူတူပဲ ပြန်သုံးပြီး backend က normalized code နဲ့
+      dedupe လုပ်လို့ order အသစ် ထပ်မဖြစ်ဘူး။
+      POST မအောင်မြင်သေးရင် deep link ကို ချက်ချင်း မဖွင့်ဘူး
+      (Screenshot မပါတဲ့ order ဖြစ်သွားလို့) — summary/retry ပြပြီး
+      backoff နဲ့ အလိုအလျောက် ထပ်ပို့တယ်။ Bot chat ခလုတ်ကို
+      နှိပ်ရင်လည်း POST အောင်မြင်အောင် စောင့်/ထပ်ပို့ပြီးမှသာ
+      deep link ဖွင့်တယ်။ ၂ မိနစ်ကျော် မရမှသာ deep link fallback:
       https://t.me/DramaEra_Bot?start=order_<encoded>
       encoded = <ids base36, "-" ခံ>_<total>_<K|W>_<txn4>_<YYMMDDHHMMSS>
       ဥပမာ order_1-2_3000_K_1234_261226100027 (start param 64 လုံး အတွင်း)
@@ -2097,15 +2102,17 @@ function showOrderSummary(order, mode){
      payload သိမ်းထားတဲ့အပြင် ဒီ session ထဲမှာလည်း ပုံ ကျန်နေအောင် */
   renderShop(); renderCart();
   lastOrderShotUrl = (order.payment_screenshot && order.payment_screenshot.data_url) || "";
-  /* sent = plain Bot chat ပဲ (order_ deep link လုံးဝ မဟုတ် — relay
-     Screenshot ပုံက chat ထဲ ပေါ်လာမှာ)။ fallback (၂ မိနစ်ကျော်
-     retry မအောင်မြင်မှ) = order_ deep link။ */
-  lastOrderDeepLink = mode === "fallback"
-    ? (orderDeepLink(order) || plainBotLink()) : plainBotLink();
+  /* instant-order-deep-link-v1: mode အားလုံးမှာ order_ deep link —
+     sent ဆိုရင် နှိပ်တာနဲ့ Bot handler တန်းနိုးပြီး relay Screenshot
+     ပုံကို တန်းဆွဲပို့တယ်။ retrying ဆိုရင် ခလုတ်နှိပ်တဲ့အခါ POST
+     အောင်မြင်အောင် စောင့်/ထပ်ပို့ပြီးမှသာ ဒီ link ကို ဖွင့်တယ်
+     (click handler ကြည့်)။ code အတူတူမို့ backend dedupe က
+     order အသစ် ထပ်မဖြစ်အောင် တားတယ်။ */
+  lastOrderDeepLink = orderDeepLink(order) || plainBotLink();
   $("summaryNote").textContent = mode === "sent"
-    ? "Order ရောက်ပြီးပါပြီ။ ငွေလွှဲ Screenshot ပုံက Bot chat ထဲ တစ်မိနစ်အတွင်း ပေါ်လာပါမည်။ စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။"
+    ? "Order ရောက်ပြီးပါပြီ။ အောက်က «Bot chat ဖွင့်ကြည့်မည်» ခလုတ်ကို နှိပ်တာနဲ့ order + ငွေလွှဲ Screenshot ပုံ Bot chat ထဲ တန်းပေါ်လာပါမည်။ စစ်ပြီးရင် Video တွေ ပို့ပေးပါမည်။"
     : mode === "retrying"
-    ? "Order ကို ပို့နေဆဲပါ — ငွေလွှဲ Screenshot ပုံ မရောက်သေးပါ။ ဆိုင်ကို ဒီအတိုင်း ဖွင့်ထားပါ၊ အလိုအလျောက် ထပ်ပို့နေပါတယ်။ အောင်မြင်တာနဲ့ Screenshot ပုံက Bot chat ထဲ တစ်မိနစ်အတွင်း ပေါ်လာပါမည်။"
+    ? "Order ကို ပို့နေဆဲပါ — ငွေလွှဲ Screenshot ပုံ မရောက်သေးပါ။ အောက်က «Bot chat ဖွင့်ကြည့်မည်» ခလုတ်ကို နှိပ်ရင် ပို့တာ အောင်မြင်အောင် စောင့်ပြီး Bot chat ကို တန်းဖွင့်ပေးပါမည်။ ဆိုင်ကို ဒီအတိုင်း ဖွင့်ထားရင်လည်း အလိုအလျောက် ထပ်ပို့နေပါတယ်။"
     : "အလိုအလျောက် ပို့တာ မအောင်မြင်သေးပါ — ငွေလွှဲ Screenshot ပုံ Bot ဆီ မရောက်သေးပါဘူး။"
       + " အောက်က ခလုတ်ကို နှိပ်ရင် order အချက်အလက်ပဲ Bot chat ထဲ ရောက်မည်၊"
       + " Screenshot ပုံကိုတော့ Bot chat မှာ ကိုယ်တိုင် ထပ်ပို့ပေးရပါမည်"
@@ -2117,9 +2124,9 @@ function showOrderSummary(order, mode){
   if(lastOrderShotUrl) $("summaryShotImg").src = lastOrderShotUrl;
   updateSummaryDiag();
   var sendBtn = $("sendOrderBotBtn");
-  sendBtn.hidden = mode === "retrying";
+  sendBtn.hidden = false;
   sendBtn.href = lastOrderDeepLink;
-  sendBtn.textContent = mode === "sent" ? "Bot chat ဖွင့်ကြည့်မည်" : "Bot chat မှာ Order ပို့မည်";
+  sendBtn.textContent = mode === "fallback" ? "Bot chat မှာ Order ပို့မည်" : "Bot chat ဖွင့်ကြည့်မည်";
   $("retryOrderBtn").hidden = mode !== "retrying";
   $("downloadShotBtn").hidden = !lastOrderShotUrl;
   openSheet("summarySheet");
@@ -2272,12 +2279,15 @@ function deliverViaDeepLink(order){
     else clearAfterOrder();
   }, 3000);
 }
-function openPlainBotChat(order){
-  /* queued အောင်မြင်ပြီးသား — order_ deep link လုံးဝ မဖွင့်ဘူး။
-     plain Bot chat ပဲ ဖွင့်တယ်၊ relay Screenshot ပုံက အဲဒီ chat
-     ထဲ ပေါ်လာမှာ။ Page ကျန်နေသေးရင် sent summary ပြတယ်။ */
+function openOrderBotChat(order){
+  /* instant-order-deep-link-v1: POST queued အောင်မြင်ပြီးသား order
+     အတွက် order_ deep link ကို တန်းဖွင့်တယ် — Bot handler တန်းနိုးပြီး
+     relay Screenshot ပုံကို chat ထဲ တန်းဆွဲပို့တယ်။ code အတူတူမို့
+     backend dedupe က order အသစ် ထပ်မဖြစ်အောင် တားတယ်။
+     Page ကျန်နေသေးရင် sent summary ပြတယ် (ခလုတ်က ဒီ link ပဲ)။ */
+  var link = orderDeepLink(order) || plainBotLink();
   if(inTelegram){
-    openBotLink(plainBotLink());
+    openBotLink(link);
     setTimeout(function(){
       if(document.visibilityState === "visible") showOrderSummary(order, "sent");
       else clearAfterOrder();
@@ -2330,8 +2340,9 @@ function submitOrder(){
   haptic("medium");
   if(reusedStatus === "sent"){
     /* ဒီ order က queued ရောက်ပြီးသား — ထပ် POST မလုပ်ဘူး၊
-       order အသစ်လည်း မဖြစ်ဘူး။ plain Bot chat ပဲ ဖွင့်တယ်။ */
-    openPlainBotChat(order);
+       order အသစ်လည်း မဖြစ်ဘူး။ order_ deep link ကိုပဲ တန်းဖွင့်
+       တယ် (code အတူတူ၊ backend dedupe)။ */
+    openOrderBotChat(order);
     return;
   }
   orderSending = true;
@@ -2340,15 +2351,16 @@ function submitOrder(){
 
   var endpoint = orderEndpoint();
   if(endpoint){
-    /* Backend ဆီ Screenshot ပုံအပါ တန်းပို့တယ် — queued အောင်မြင်ရင်
-       plain Bot chat ပဲ ဖွင့်တယ် (relay ပုံက chat ထဲ ပေါ်လာမှာ)။
-       မအောင်မြင်ရင် deep link ချက်ချင်း မဖွင့်ဘူး — summary/retry
-       ပြပြီး ၂ မိနစ်ကျော် အလိုအလျောက် ထပ်ပို့တယ်။ */
+    /* Backend ဆီ Screenshot ပုံအပါ တန်းပို့တယ် — queued အောင်မြင်
+       ပြီးမှသာ order_ deep link ကို တန်းဖွင့်တယ် (Bot handler
+       တန်းနိုးပြီး relay ပုံ တန်းပေါ်လာမှာ)။ မအောင်မြင်ရင် deep
+       link ချက်ချင်း မဖွင့်ဘူး — summary/retry ပြပြီး ၂ မိနစ်ကျော်
+       အလိုအလျောက် ထပ်ပို့တယ်။ */
     postOrderToBackend(endpoint, order).then(function(){
       stopOrderRetryLoop();
       markLastSubmittedStatus(order, "sent");
       resetOrderBtn();
-      openPlainBotChat(order);
+      openOrderBotChat(order);
     }, function(){
       resetOrderBtn();
       haptic("medium");
@@ -2365,15 +2377,58 @@ $("retryOrderBtn").addEventListener("click", function(){
   toast("Order ကို ထပ်ပို့နေပြီ…");
   if(orderRetryNow) orderRetryNow();
 });
+var orderBotOpening = false;
 $("sendOrderBotBtn").addEventListener("click", function(e){
+  var btn = this;
+  var order = lastSummaryOrder;
+  var pending = readPendingOrder();
+  var needsPost = !!(order && pending && pending.code === order.code
+    && lastSummaryMode !== "fallback");
+  if(needsPost){
+    /* instant-order-deep-link-v1: POST မအောင်မြင်သေးဘဲ deep link
+       မဖွင့်ဘူး — အခု ထပ်ပို့ပြီး queued အောင်မြင်ပြီးမှသာ ဖွင့်တယ်။
+       ပို့နေဆဲ POST ရှိရင် အဲဒါကိုပဲ စောင့်တယ် (code အတူတူ)။ */
+    e.preventDefault();
+    if(orderBotOpening) return;
+    orderBotOpening = true;
+    btn.textContent = "Order ပို့နေပြီ — ခဏစောင့်ပါ…";
+    var endpoint = orderEndpoint();
+    var attempt = endpoint ? postOrderToBackend(endpoint, order)
+      : Promise.reject(new Error("no endpoint"));
+    attempt.then(function(){
+      orderBotOpening = false;
+      stopOrderRetryLoop();
+      markLastSubmittedStatus(order, "sent");
+      resetOrderBtn();
+      lastSummaryMode = "sent";
+      btn.href = orderDeepLink(order) || plainBotLink();
+      btn.textContent = "Bot chat ဖွင့်ကြည့်မည်";
+      openBotLink(btn.href);
+      /* link မပွင့်ဘဲ page ကျန်နေရင် sent summary ကို ပြန်ပြတယ် */
+      setTimeout(function(){
+        if(document.visibilityState === "visible"
+           && openSheetId === "summarySheet")
+          showOrderSummary(order, "sent");
+      }, 2500);
+    }, function(){
+      orderBotOpening = false;
+      btn.textContent = "Bot chat ဖွင့်ကြည့်မည်";
+      updateSummaryDiag();
+      toast("Order မရောက်သေးပါ — လိုင်းစစ်ပြီး ခလုတ်ကို ထပ်နှိပ်ပါ");
+      /* retry loop က ဆက်ပို့နေတယ် — မရှိတော့ရင် ပြန်စတယ် */
+      if(endpoint && !orderRetryNow) startOrderRetryLoop(order, endpoint);
+    });
+    return;
+  }
   if(!inTelegram) return;
   e.preventDefault();
-  var url = this.href;
+  var url = order ? (orderDeepLink(order) || btn.href) : btn.href;
+  btn.href = url;
   openBotLink(url);
   /* openTelegramLink က တချို့ဖုန်းမှာ တိတ်တိတ်လေး မပွင့်ဘူး —
      page က ရှေ့မှာ ကျန်နေသေးရင် နောက်တစ်လွှာ ထပ်စမ်းတယ်။
-     Order ရောက်ပြီးသား (sent) ဆိုရင် plain Bot chat link ကိုပဲ
-     ထပ်စမ်းတယ် — order_ deep link လုံးဝ မဟုတ်ဘူး။ */
+     sent/retrying ဆိုရင် order_ deep link ကိုပဲ ထပ်စမ်းတယ်
+     (code အတူတူ၊ backend dedupe)။ */
   setTimeout(function(){
     if(document.visibilityState !== "visible") return;
     tgPostEvent("web_app_open_tg_link",
@@ -2381,7 +2436,7 @@ $("sendOrderBotBtn").addEventListener("click", function(e){
   }, 700);
   setTimeout(function(){
     if(document.visibilityState !== "visible") return;
-    if(lastSummaryMode === "sent"){
+    if(lastSummaryMode === "sent" || lastSummaryMode === "retrying"){
       tgPostEvent("web_app_open_tg_link",
         { path_full: String(lastOrderDeepLink).replace(/^https?:\/\/t\.me\/?/, "") });
     }else{
