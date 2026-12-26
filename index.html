@@ -12,11 +12,11 @@
      "version" to the same new unique id, in the same commit. Open shops
      then reload themselves to ?v=<new id> (Telegram hash/initData kept),
      so buyers never need a manual refresh or cache clear. -->
-<meta name="build-id" content="20261226-152441-8db879">
+<meta name="build-id" content="20261226-153346-16642a">
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261226-152441-8db879";
+var BUILD_ID = "20261226-153346-16642a";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -642,6 +642,14 @@ footer{margin-top:32px;font-size:11.5px;line-height:1.9}
   padding:8px 16px;border-radius:9px;min-height:34px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .watch-btn svg{width:13px;height:13px}
 .watch-btn:disabled{opacity:.65;cursor:default}
+/* Premium preview: visible on card, hero and detail */
+.preview-btn{width:100%;margin-top:8px;background:color-mix(in srgb,var(--free) 16%,var(--surface));color:var(--free);border:1.5px solid var(--free);font-weight:800;font-size:12.5px;padding:9px 10px;border-radius:10px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.5}
+.preview-btn svg{width:13px;height:13px;flex:none}
+.preview-btn:active{transform:scale(.98)}
+.btn-glass.preview-hero{border:1.5px solid var(--free);color:#5eeaa0;font-weight:800}
+.btn-glass.preview-hero svg{width:13px;height:13px}
+.ghost-btn.preview-big{background:color-mix(in srgb,var(--free) 16%,var(--surface));color:var(--free);border:1.5px solid var(--free);font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px}
+.ghost-btn.preview-big svg{width:15px;height:15px}
 .btn-accent.watch-big{background:var(--free);color:var(--free-text)}
 .btn-accent.watch-big:disabled{opacity:.65}
 .big-btn.watch-big{background:var(--free);color:var(--free-text)}
@@ -1350,6 +1358,11 @@ function addBtnHTML(p, big){
     + (inCart ? ICON_CHECK + "ထည့်ပြီး" : ICON_PLUS + "ထည့်မည်") + '</button>';
 }
 
+function previewBtnHTML(p, cls){
+  if(isFree(p)) return "";
+  return '<button class="' + (cls||"preview-btn") + '" data-preview="1" aria-label="အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့">'
+    + ICON_PLAY + 'အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့</button>';
+}
 /* ---------- hero ---------- */
 function featuredList(){
   var f = visibleCatalog().filter(function(p){ return p.featured; });
@@ -1378,6 +1391,7 @@ function renderHero(){
           +     (isFree(p) ? "Free · အခမဲ့" : fmt(p.price))
           +     (!isFree(p) && p.oldPrice > p.price ? '<small><s>' + fmt(p.oldPrice) + '</s></small>' : "")
           +     '</div>' + addBtnHTML(p, true)
+          +     previewBtnHTML(p, "btn-glass preview-hero")
           +     '<button class="btn-glass" data-detail="' + esc(p.id) + '">အသေးစိတ်</button></div>'
           + '</div></article>';
       }).join("")
@@ -1456,6 +1470,7 @@ function cardHTML(p){
     +   '<div class="price-row"><div class="price' + (isFree(p) ? " free-price" : "") + '">'
     +     (isFree(p) ? "Free" : fmt(p.price)) + '</div>'
     +   addBtnHTML(p) + '</div>'
+    +   previewBtnHTML(p)
     + '</div></article>';
 }
 var rowSeq = 0;
@@ -1656,7 +1671,7 @@ function openDetail(id){
       : '<div class="total-row"><span>တစ်ကားလုံး ဈေး</span><b>' + fmt(p.price) + '</b></div>'
         + (p.oldPrice > p.price ? '<p class="note" style="margin-top:0">မူလဈေး <s>' + fmt(p.oldPrice) + '</s></p>' : "")
         + '<p class="note">ငွေချေပြီးတာနဲ့ Private Telegram Channel ထဲ ထည့်ပေးပြီး အပိုင်းအကုန် ကြည့်လို့ရပါမည်။</p>'
-        + '<button class="ghost-btn" data-preview="1">' + ICON_PLAY
+        + '<button class="ghost-btn preview-big" data-preview="1">' + ICON_PLAY
         + 'အစမ်းကြည့်ရန် — ပထမ ၁၀ ပိုင်း အခမဲ့</button>'
         + '<p class="note" style="text-align:center;margin-top:7px">Public Channel @relaxspace11122 မှာ အစမ်းကြည့်နိုင်ပါတယ်။</p>'
         + '<div class="btn-row">'
