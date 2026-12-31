@@ -1,56 +1,172 @@
 <!doctype html>
 <html lang="my"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ဒရာမာ ဆိုင် — မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ</title>
 <meta name="description" content="တရုတ် AI drama မြန်မာစာတန်းထိုး — Website က ဝယ်၊ Telegram Bot က ပို့ပေးမည်">
+<meta name="theme-color" content="#0b0b0f">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Pyidaungsu',sans-serif;background:#14101f;color:#f3eefc}
-header{padding:20px 16px 8px;text-align:center}h1{margin:0;font-size:28px}.tag{color:#b9a8d9;margin:6px 0 0}
-.bar{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;justify-content:center}
-.chip{border:1px solid #4a3a6e;background:#211838;color:#f3eefc;border-radius:999px;padding:8px 16px;font-size:15px}
-.chip.on{background:#7c3aed;border-color:#7c3aed}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:8px 16px 40px;max-width:1100px;margin:auto}
-.card{background:#211838;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#33254f}
-.fallback{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(160deg,#4a2b6e,#14101f)}
-.body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
-.title{font-size:15px;line-height:1.45;flex:1}
-.meta{color:#b9a8d9;font-size:13px}.price{font-weight:700;color:#ffd166}
-.btn{border:0;border-radius:10px;padding:11px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:block}
-.buy{background:#7c3aed;color:#fff}.prev{background:#33254f;color:#f3eefc}.free{background:#16a34a;color:#fff}
-dialog{border:0;border-radius:16px;background:#211838;color:#f3eefc;width:min(94vw,440px);padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
-.num{font-size:20px;font-weight:700;letter-spacing:.5px}
-.copy{background:#33254f;color:#fff;border:0;border-radius:8px;padding:8px 14px}
-label.pay{display:flex;gap:8px;align-items:center;background:#2b1f47;border-radius:10px;padding:12px;margin:8px 0}
-input[type=file]{width:100%;margin:8px 0}
-progress{width:100%;height:14px}
-.note{color:#b9a8d9;font-size:14px;line-height:1.6}
-#status{font-size:14px;min-height:20px}
-footer{text-align:center;color:#8f7fb8;padding:20px;font-size:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0b0f;--panel:#17171f;--panel2:#22222e;--text:#fff;--muted:#b3b3c2;--red:#e50914;--gold:#f5c518;--green:#46d369;--radius:14px}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,'Pyidaungsu',-apple-system,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+/* nav */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:18px;padding:14px 4vw;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);transition:background .3s}
+nav.solid{background:rgba(11,11,15,.94);backdrop-filter:blur(12px)}
+.logo{font-size:24px;font-weight:900;letter-spacing:.5px;color:var(--red);white-space:nowrap}
+.logo span{color:#fff}
+.navlinks{display:flex;gap:16px;color:#e5e5e5;font-size:14px}
+.navlinks a:hover{color:#fff;text-decoration:underline}
+.search{margin-left:auto;background:rgba(0,0,0,.65);border:1px solid #555;color:#fff;border-radius:6px;padding:8px 12px;width:150px;font-size:14px;outline:none}
+.search:focus{border-color:#fff;width:200px}
+@media(max-width:640px){.navlinks{display:none}.search{width:130px}.logo{font-size:20px}}
+/* hero */
+.hero{position:relative;min-height:92svh;display:flex;align-items:flex-end;overflow:hidden}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;filter:saturate(1.1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.45) 45%,transparent 75%),linear-gradient(0deg,var(--bg) 2%,transparent 45%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 30%)}
+.hero-in{position:relative;z-index:2;padding:0 4vw 9vh;max-width:720px}
+.badge{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:5px 10px;border-radius:4px;margin-bottom:14px}
+.hero h1{font-size:clamp(28px,6vw,54px);line-height:1.25;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.8);font-weight:900}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#e5e5e5;font-size:15px;margin-bottom:22px}
+.match{color:var(--green);font-weight:800}.pill{border:1px solid #777;padding:2px 9px;border-radius:4px;font-size:13px}
+.price-tag{color:var(--gold);font-weight:900}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:13px 26px;font-size:16px;font-weight:800;display:inline-flex;align-items:center;gap:9px;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-play{background:#fff;color:#000}.btn-play:hover{background:rgba(255,255,255,.75)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#f6121d}
+.btn-glass{background:rgba(109,109,110,.55);color:#fff;backdrop-filter:blur(6px)}.btn-glass:hover{background:rgba(109,109,110,.4)}
+.hero-dots{position:absolute;z-index:3;right:4vw;bottom:9vh;display:flex;gap:7px}
+.hero-dots button{width:26px;height:4px;border:0;border-radius:2px;background:#555;padding:0}
+.hero-dots button.on{background:var(--red)}
+@media(max-width:640px){.hero{min-height:78svh}.hero-dots{display:none}.btn{padding:12px 20px;font-size:15px}}
+/* chips */
+.chips{display:flex;gap:9px;padding:6px 4vw 2px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid #444;background:#1a1a24;color:#e5e5e5;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+/* rows */
+.row-sec{padding:22px 0 4px}
+.row-sec h2{margin:0 4vw 12px;font-size:clamp(18px,3vw,24px);font-weight:800}
+.row-sec h2 small{color:var(--red);font-size:13px;letter-spacing:1px;display:block;margin-bottom:2px}
+.rail{display:flex;gap:12px;overflow-x:auto;padding:6px 4vw 18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(300px,74vw);scroll-snap-align:start;background:var(--panel);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;position:relative}
+@media(hover:hover){.card:hover{transform:scale(1.045) translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.75);z-index:3}}
+.card .thumb{position:relative;aspect-ratio:16/9;background:#26262f;overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 55%)}
+.rank{position:absolute;left:10px;bottom:2px;z-index:2;font-size:52px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:2.5px #fff;text-shadow:0 4px 14px rgba(0,0,0,.6)}
+.tier{position:absolute;top:10px;right:10px;z-index:2;font-size:11px;font-weight:900;letter-spacing:.6px;padding:4px 9px;border-radius:4px}
+.tier.free{background:var(--green);color:#04150a}.tier.premium{background:var(--gold);color:#1a1400}
+.play-ic{position:absolute;z-index:2;right:12px;bottom:12px;width:40px;height:40px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);font-size:15px;padding-left:3px}
+.card-body{padding:12px 14px 14px}
+.card-title{font-size:15px;font-weight:700;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:45px}
+.card-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
+.card-price{color:var(--gold);font-weight:900;font-size:15px}.card-price.free{color:var(--green)}
+/* how */
+.how{margin:34px 4vw;background:linear-gradient(135deg,#1c0a12,#17171f 55%);border:1px solid #333;border-radius:18px;padding:26px}
+.how h2{margin:0 0 18px;font-size:22px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.step{background:rgba(255,255,255,.04);border-radius:14px;padding:18px}
+.step b{display:flex;width:34px;height:34px;border-radius:50%;background:var(--red);align-items:center;justify-content:center;margin-bottom:10px}
+.step p{margin:0;color:var(--muted);line-height:1.65;font-size:14px}
+footer{text-align:center;color:#777;padding:34px 16px 44px;font-size:14px;line-height:1.8}
+footer .logo{font-size:20px}
+/* dialogs / sheets */
+dialog{border:0;padding:0;background:transparent;color:#fff;width:min(96vw,680px);max-height:94svh}
+dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(3px)}
+.sheet{background:var(--panel);border-radius:18px;overflow:hidden;max-height:94svh;overflow-y:auto}
+.sheet-hero{position:relative;aspect-ratio:16/9;background:#26262f}
+.sheet-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--panel),transparent 55%)}
+.x{position:absolute;z-index:3;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:#181818;color:#fff;font-size:17px}
+.sheet-in{padding:6px 26px 28px;margin-top:-34px;position:relative;z-index:2}
+.sheet-in h3{font-size:clamp(21px,4.5vw,30px);line-height:1.4;margin:0 0 12px}
+.sheet .hero-meta{margin-bottom:18px}
+.note{color:var(--muted);font-size:14px;line-height:1.7}
+.co{padding:24px 26px 28px}
+.co h3{margin:0 0 4px;font-size:21px;line-height:1.45}
+.total-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border-radius:12px;padding:15px 18px;margin:16px 0;font-size:16px}
+.total-row b{color:var(--gold);font-size:20px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+label.pay{display:flex;gap:9px;align-items:center;background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:15px;font-weight:800;cursor:pointer}
+label.pay:has(input:checked){border-color:var(--red);background:#2a1218}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel2);border-radius:12px;padding:14px 18px;margin:10px 0}
+.num{font-size:21px;font-weight:900;letter-spacing:.6px}
+.copy{background:#fff;color:#000;border:0;border-radius:7px;padding:9px 16px;font-weight:800;flex:0 0 auto}
+.upload{display:block;border:2px dashed #555;border-radius:14px;padding:20px;text-align:center;cursor:pointer;margin:14px 0;color:var(--muted)}
+.upload:hover{border-color:#999;color:#fff}
+.upload input{display:none}
+#shotPrev{width:100%;border-radius:12px;display:none;margin:10px 0}
+progress{width:100%;height:10px;accent-color:var(--red)}
+#status{font-size:14px;min-height:22px;color:#ffd166}
+.wide{width:100%;justify-content:center;margin-top:8px}
+.btn:disabled{opacity:.55}
+.empty{padding:60px 4vw;text-align:center;color:var(--muted)}
+.skel{flex:0 0 min(300px,74vw);aspect-ratio:16/11;border-radius:var(--radius);background:linear-gradient(100deg,#1a1a24 40%,#262633 50%,#1a1a24 60%);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
 </style></head><body>
-<header><h1>🎬 ဒရာမာ ဆိုင်</h1><p class="tag">မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ — Website က ဝယ်၊ Telegram Bot က ပို့ပေးမည်</p></header>
-<div class="bar" id="cats"></div>
-<div class="grid" id="grid"><p class="note">တင်နေပြီ…</p></div>
-<footer>ငွေလွှဲပြီး Screenshot တင်ပါ — စစ်ပြီးရင် Video တွေ Telegram Bot chat ထဲ ပို့ပေးပါမည်။</footer>
+<nav id="nav">
+  <a class="logo" href="#">DRAMA<span>ZONE</span></a>
+  <div class="navlinks"><a href="#rows">ဇာတ်လမ်းများ</a><a href="#how">ဝယ်နည်း</a></div>
+  <input class="search" id="search" type="search" placeholder="🔍 ရှာရန်">
+</nav>
 
-<dialog id="checkout">
-<h3 id="coTitle" style="margin-top:0"></h3>
-<div class="row"><span>ပေးရမည့်ငွေ</span><span class="price" id="coTotal"></span></div>
-<label class="pay"><input type="radio" name="pay" value="KBZPay" checked> KBZPay</label>
-<label class="pay"><input type="radio" name="pay" value="WavePay"> WavePay</label>
-<div class="row"><span><span class="num" id="coNum"></span><br><span class="note" id="coName"></span></span>
-<button class="copy" id="copyNum">Copy</button></div>
-<div class="row"><span>Note မှာ ရေးရန်</span><span><b>Payment</b> <button class="copy" id="copyNote">Copy</button></span></div>
-<p class="note">၁) အထက်ပါ နံပါတ်သို့ ငွေလွှဲပါ (Note: Payment)<br>၂) ငွေလွှဲ Screenshot ကို အောက်မှာ တင်ပါ<br>၃) Done နှိပ်ပြီး Bot chat ဖွင့်ပါ — စစ်ပြီးရင် Video တွေ Bot က ပို့ပေးပါမည်</p>
-<label>ငွေလွှဲ Screenshot *<input type="file" id="shot" accept="image/*"></label>
-<img id="shotPrev" style="width:100%;border-radius:10px;display:none" alt="screenshot preview">
-<progress id="prog" value="0" max="100" style="display:none"></progress>
-<p id="status"></p>
-<button class="btn buy" id="doneBtn" style="width:100%">Done — အော်ဒါတင်မည်</button>
-<button class="btn prev" id="closeBtn" style="width:100%;margin-top:8px">ပိတ်မည်</button>
-</dialog>
+<section class="hero" id="hero">
+  <img class="hero-bg" id="heroBg" alt="">
+  <div class="hero-in">
+    <span class="badge" id="heroBadge">အသစ်ထွက်</span>
+    <h1 id="heroTitle">တင်နေပြီ…</h1>
+    <div class="hero-meta" id="heroMeta"></div>
+    <div class="hero-btns" id="heroBtns"></div>
+  </div>
+  <div class="hero-dots" id="heroDots"></div>
+</section>
+
+<div class="chips" id="cats"></div>
+<main id="rows"></main>
+
+<section class="how" id="how">
+  <h2>ဘယ်လိုဝယ်ရမလဲ</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><p>ကြိုက်တဲ့ ဇာတ်လမ်းကို ရွေးပြီး <strong style="color:#fff">ဝယ်ရန်</strong> နှိပ်ပါ။ အစမ်း အပိုင်း ၁၀ ပိုင်း အရင် ကြည့်လို့လည်း ရပါတယ်။</p></div>
+    <div class="step"><b>2</b><p>KBZPay / WavePay နံပါတ်သို့ ငွေလွှဲပါ။ Note မှာ <strong style="color:#fff">Payment</strong> လို့ ရေးပါ။</p></div>
+    <div class="step"><b>3</b><p>ငွေလွှဲ Screenshot ကို Website မှာပဲ တင်ပြီး Done နှိပ်ပါ။ စစ်ပြီးရင် အပိုင်းအကုန် Telegram Bot chat ထဲ ပို့ပေးပါမည်။</p></div>
+  </div>
+</section>
+
+<footer><div class="logo">DRAMA<span style="color:#fff">ZONE</span></div>
+မြန်မာစာတန်းထိုး တရုတ် AI drama များ<br>Website က ဝယ် — Telegram Bot က ပို့ပေးမည်</footer>
+
+<dialog id="detail"><div class="sheet">
+  <div class="sheet-hero"><img id="dPoster" alt=""><button class="x" data-close="detail">✕</button></div>
+  <div class="sheet-in">
+    <h3 id="dTitle"></h3>
+    <div class="hero-meta" id="dMeta"></div>
+    <div class="hero-btns" id="dBtns"></div>
+    <p class="note" style="margin-top:18px">မြန်မာစာတန်းထိုး အပိုင်းလိုက် ကြည့်ရှုနိုင်ပါတယ်။ ဝယ်ပြီးရင် အပိုင်းအကုန် Telegram Bot chat ထဲ တိုက်ရိုက် ပို့ပေးပါမည်။</p>
+  </div>
+</div></dialog>
+
+<dialog id="checkout"><div class="sheet co">
+  <button class="x" data-close="checkout" style="position:absolute">✕</button>
+  <h3 id="coTitle"></h3>
+  <div class="total-row"><span>ပေးရမည့်ငွေ</span><b id="coTotal"></b></div>
+  <div class="pay-grid">
+    <label class="pay"><input type="radio" name="pay" value="KBZPay" checked> KBZPay</label>
+    <label class="pay"><input type="radio" name="pay" value="WavePay"> WavePay</label>
+  </div>
+  <div class="field"><span><span class="num" id="coNum"></span><br><span class="note" id="coName"></span></span>
+  <button class="copy" id="copyNum">Copy</button></div>
+  <div class="field"><span>Note မှာ ရေးရန်</span><span><b style="font-size:17px">Payment</b> <button class="copy" id="copyNote">Copy</button></span></div>
+  <p class="note">၁) အထက်ပါ နံပါတ်သို့ ငွေလွှဲပါ (Note: Payment)<br>၂) ငွေလွှဲ Screenshot ကို အောက်မှာ တင်ပါ<br>၃) Done နှိပ်ပြီး Bot chat ဖွင့်ပါ — စစ်ပြီးရင် Video တွေ Bot က ပို့ပေးပါမည်</p>
+  <label class="upload" id="uploadBox">📸 ငွေလွှဲ Screenshot တင်ရန် နှိပ်ပါ<input type="file" id="shot" accept="image/*"></label>
+  <img id="shotPrev" alt="screenshot preview">
+  <progress id="prog" value="0" max="100" style="display:none"></progress>
+  <p id="status"></p>
+  <button class="btn btn-red wide" id="doneBtn">Done — အော်ဒါတင်မည်</button>
+  <button class="btn btn-glass wide" data-close="checkout">ပိတ်မည်</button>
+</div></dialog>
 
 <script>
 var WORKER="https://drama-shop-order.thetphyo77790.workers.dev";
@@ -64,44 +180,121 @@ var FALLBACK=[
 {id:3,title:"အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး",price:2000,category:"အချစ်",tier:"premium"},
 {id:4,title:"နောက်ကွယ်က သူဌေးမလေး",price:2000,category:"အချစ်",tier:"premium"},
 {id:5,title:"အိတ်ကြီးထမ်းပြီး သူဌေးအိမ်ကို လက်ထပ်သွားတဲ့ တောသူမလေး",price:2000,category:"အချစ်",tier:"premium"}];
-var movies=FALLBACK, cat="အားလုံး", current=null, shotData="";
+var movies=FALLBACK, cat="အားလုံး", query="", current=null, shotData="", heroIdx=0, heroTimer=null;
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmt(n){return Number(n).toLocaleString("en-US")+" ကျပ်"}
-function renderCats(){
+function isFree(m){return m.tier==="free"}
+function metaHtml(m){
+  return '<span class="match">'+(isFree(m)?"အခမဲ့":"Premium")+'</span>'
+    +(EPS[m.id]?'<span class="pill">'+EPS[m.id]+' ပိုင်း</span>':"")
+    +(m.category?'<span class="pill">'+esc(m.category)+'</span>':"")
+    +'<span class="pill">မြန်မာစာတန်းထိုး</span>'
+    +'<span class="price-tag">'+(isFree(m)?"Free":fmt(m.price))+'</span>';
+}
+function actionBtns(m,big){
+  var prev=(!isFree(m)&&PREVIEW[m.id])?'<a class="btn btn-play" target="_blank" rel="noopener" href="https://t.me/'+PREVIEW[m.id]+'">▶ အစမ်းကြည့်ရန်</a>':"";
+  var act=isFree(m)
+    ?'<a class="btn btn-play" target="_blank" rel="noopener" href="https://t.me/'+BOT+'?start=watch_'+m.id+'">▶ အခမဲ့ ကြည့်ရန်</a>'
+    :'<button class="btn btn-red" data-buy="'+m.id+'">ဝယ်ရန် · '+fmt(m.price)+'</button>';
+  return prev+act+(big?'<button class="btn btn-glass" data-detail="'+m.id+'">ⓘ အသေးစိတ်</button>':"");
+}
+/* hero rotation over newest first */
+function heroList(){return movies.slice().sort(function(a,b){return b.id-a.id})}
+function renderHero(){
+  var list=heroList();if(!list.length)return;
+  heroIdx=((heroIdx%list.length)+list.length)%list.length;
+  var m=list[heroIdx];
+  var bg=document.getElementById("heroBg");
+  if(m.poster){bg.src=m.poster;bg.style.display="block"}else bg.style.display="none";
+  document.getElementById("heroBadge").textContent=heroIdx===0?"🔥 အသစ်ထွက်":"လူကြိုက်များ";
+  document.getElementById("heroTitle").textContent=m.title;
+  document.getElementById("heroMeta").innerHTML=metaHtml(m);
+  document.getElementById("heroBtns").innerHTML=actionBtns(m,true);
+  document.getElementById("heroDots").innerHTML=list.map(function(_,i){
+    return '<button data-hero="'+i+'" class="'+(i===heroIdx?"on":"")+'" aria-label="hero '+(i+1)+'"></button>'}).join("");
+}
+function startHero(){
+  clearInterval(heroTimer);
+  heroTimer=setInterval(function(){heroIdx++;renderHero()},7000);
+}
+function cardHtml(m,rank){
+  var poster=m.poster?'<img src="'+esc(m.poster)+'" alt="" loading="lazy">':"";
+  return '<article class="card" data-detail="'+m.id+'"><div class="thumb">'+poster
+    +(rank?'<span class="rank">'+rank+'</span>':"")
+    +'<span class="tier '+(isFree(m)?"free":"premium")+'">'+(isFree(m)?"FREE":"PREMIUM")+'</span>'
+    +'<span class="play-ic">▶</span></div>'
+    +'<div class="card-body"><div class="card-title">'+esc(m.title)+'</div>'
+    +'<div class="card-meta"><span>'+esc(m.category||"")+(EPS[m.id]?" · "+EPS[m.id]+" ပိုင်း":"")+'</span>'
+    +'<span class="card-price'+(isFree(m)?" free":"")+'">'+(isFree(m)?"Free":fmt(m.price))+'</span></div></div></article>';
+}
+function rowHtml(title,sub,list,ranked){
+  if(!list.length)return "";
+  return '<section class="row-sec"><h2><small>'+esc(sub)+'</small>'+esc(title)+'</h2><div class="rail">'
+    +list.map(function(m,i){return cardHtml(m,ranked?i+1:0)}).join("")+"</div></section>";
+}
+function render(){
+  /* chips */
   var cats=["အားလုံး"];movies.forEach(function(m){if(m.category&&cats.indexOf(m.category)<0)cats.push(m.category)});
   document.getElementById("cats").innerHTML=cats.map(function(c){
     return '<button class="chip'+(c===cat?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+"</button>"}).join("");
+  var list=movies.filter(function(m){
+    return (cat==="အားလုံး"||m.category===cat)
+      &&(!query||m.title.toLowerCase().indexOf(query)>=0||(m.category||"").indexOf(query)>=0)});
+  var html="";
+  if(query||cat!=="အားလုံး"){
+    html=rowHtml(query?"ရှာဖွေမှု ရလဒ်":cat,"DRAMA ZONE",list,false);
+  }else{
+    html+=rowHtml("ဒီနေ့ လူကြည့်အများဆုံး","TOP ဇာတ်လမ်းများ",list.slice().sort(function(a,b){return b.id-a.id}),true);
+    var free=list.filter(isFree);
+    html+=rowHtml("အခမဲ့ ကြည့်နိုင်သည်","FREE",free,false);
+    cats.slice(1).forEach(function(c){
+      html+=rowHtml(c+" ဇာတ်လမ်းများ","အမျိုးအစား",list.filter(function(m){return m.category===c}),false);
+    });
+    html+=rowHtml("ဇာတ်လမ်းအားလုံး","ALL MOVIES",list,false);
+  }
+  document.getElementById("rows").innerHTML=html||'<div class="empty">ဇာတ်လမ်း မတွေ့ပါ</div>';
+  renderHero();
 }
-function render(){
-  renderCats();
-  var list=movies.filter(function(m){return cat==="အားလုံး"||m.category===cat});
-  document.getElementById("grid").innerHTML=list.map(function(m){
-    var free=m.tier==="free";
-    var poster=m.poster?'<img src="'+esc(m.poster)+'" alt="poster" loading="lazy">':'<div class="fallback">🎬</div>';
-    var prev=(!free&&PREVIEW[m.id])?'<a class="btn prev" target="_blank" rel="noopener" href="https://t.me/'+PREVIEW[m.id]+'">▶ အစမ်းကြည့်ရန်</a>':"";
-    var act=free?'<a class="btn free" target="_blank" rel="noopener" href="https://t.me/'+BOT+'?start=watch_'+m.id+'">အခမဲ့ ကြည့်ရန်</a>'
-      :'<button class="btn buy" data-buy="'+m.id+'">ဝယ်ရန်</button>';
-    return '<div class="card">'+poster+'<div class="body"><div class="title">'+esc(m.title)+'</div>'
-      +'<div class="meta">'+esc(m.category||"")+(EPS[m.id]?" · "+EPS[m.id]+" ပိုင်း":"")+'</div>'
-      +'<div class="price">'+(free?"Free · အခမဲ့":fmt(m.price))+"</div>"+prev+act+"</div></div>";
-  }).join("")||'<p class="note">ဇာတ်လမ်း မရှိပါ</p>';
+document.getElementById("rows").innerHTML='<section class="row-sec"><div class="rail"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></section>';
+render();startHero();
+fetch(WORKER+"/catalog",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+  if(d&&d.ok&&Array.isArray(d.movies)&&d.movies.length)movies=d.movies;render();
+}).catch(function(){render()});
+
+document.getElementById("search").addEventListener("input",function(){
+  query=this.value.trim().toLowerCase();render();
+  if(query)document.getElementById("rows").scrollIntoView({behavior:"smooth"});
+});
+addEventListener("scroll",function(){
+  document.getElementById("nav").classList.toggle("solid",scrollY>40);
+},{passive:true});
+
+function openDetail(id){
+  var m=movies.find(function(x){return x.id===id});if(!m)return;
+  document.getElementById("dPoster").src=m.poster||"";
+  document.getElementById("dTitle").textContent=m.title;
+  document.getElementById("dMeta").innerHTML=metaHtml(m);
+  document.getElementById("dBtns").innerHTML=actionBtns(m,false);
+  var d=document.getElementById("detail");if(!d.open)d.showModal();
 }
 document.addEventListener("click",function(e){
   var c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;render();return}
-  var b=e.target.closest("[data-buy]");if(b)openCheckout(Number(b.dataset.buy));
+  var h=e.target.closest("[data-hero]");if(h){heroIdx=Number(h.dataset.hero);renderHero();startHero();return}
+  var cl=e.target.closest("[data-close]");if(cl){document.getElementById(cl.dataset.close).close();return}
+  var b=e.target.closest("[data-buy]");if(b){var d=document.getElementById("detail");if(d.open)d.close();openCheckout(Number(b.dataset.buy));return}
+  var dt=e.target.closest("[data-detail]");if(dt)openDetail(Number(dt.dataset.detail));
 });
-fetch(WORKER+"/catalog",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
-  if(d&&d.ok&&Array.isArray(d.movies)&&d.movies.length)movies=d.movies;render();
-}).catch(render);
-render();
+document.querySelectorAll("dialog").forEach(function(d){
+  d.addEventListener("click",function(e){if(e.target===d)d.close()});
+});
 
+/* checkout — functionality unchanged */
 function payMethod(){return document.querySelector('input[name=pay]:checked').value}
 function syncPay(){var p=PAY[payMethod()];document.getElementById("coNum").textContent=p.num;document.getElementById("coName").textContent=p.name}
 document.querySelectorAll('input[name=pay]').forEach(function(r){r.addEventListener("change",syncPay)});
-function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t);btn.textContent="ကူးပြီးပြီ ✓";setTimeout(function(){btn.textContent="Copy"},1500)}
+function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t);var old=btn.textContent;btn.textContent="ကူးပြီးပြီ ✓";setTimeout(function(){btn.textContent=old},1500)}
 document.getElementById("copyNum").onclick=function(){copyText(PAY[payMethod()].num,this)};
 document.getElementById("copyNote").onclick=function(){copyText("Payment",this)};
-document.getElementById("closeBtn").onclick=function(){document.getElementById("checkout").close()};
 
 function openCheckout(id){
   current=movies.find(function(m){return m.id===id});if(!current)return;
@@ -109,7 +302,9 @@ function openCheckout(id){
   document.getElementById("coTotal").textContent=fmt(current.price);
   shotData="";document.getElementById("shot").value="";
   document.getElementById("shotPrev").style.display="none";
+  document.getElementById("uploadBox").firstChild.textContent="📸 ငွေလွှဲ Screenshot တင်ရန် နှိပ်ပါ";
   document.getElementById("status").textContent="";
+  var btn=document.getElementById("doneBtn");btn.disabled=false;btn.textContent="Done — အော်ဒါတင်မည်";
   syncPay();document.getElementById("checkout").showModal();
 }
 /* Screenshot compress: max 1280px, JPEG q0.72 — ပုံသေးသွားလို့ upload မြန်တယ် */
@@ -125,6 +320,7 @@ document.getElementById("shot").addEventListener("change",function(){
     shotData=cv.toDataURL("image/jpeg",0.72);
     URL.revokeObjectURL(url);
     var prev=document.getElementById("shotPrev");prev.src=shotData;prev.style.display="block";
+    document.getElementById("uploadBox").firstChild.textContent="✅ Screenshot ရွေးပြီးပြီ — ပြောင်းချင်ရင် နှိပ်ပါ";
     st.textContent="Screenshot အသင့်ဖြစ်ပြီ ("+Math.round(shotData.length*3/4/1024)+" KB) ✓";
   };
   img.onerror=function(){st.textContent="ပုံ ဖတ်လို့ မရဘူး — တခြားပုံ ရွေးပါ"};
