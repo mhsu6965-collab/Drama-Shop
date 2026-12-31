@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="my"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ဒရာမာ ဆိုင် — မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ</title>
+<meta name="description" content="တရုတ် AI drama မြန်မာစာတန်းထိုး — Website က ဝယ်၊ Telegram Bot က ပို့ပေးမည်">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Pyidaungsu',sans-serif;background:#14101f;color:#f3eefc}
+header{padding:20px 16px 8px;text-align:center}h1{margin:0;font-size:28px}.tag{color:#b9a8d9;margin:6px 0 0}
+.bar{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;justify-content:center}
+.chip{border:1px solid #4a3a6e;background:#211838;color:#f3eefc;border-radius:999px;padding:8px 16px;font-size:15px}
+.chip.on{background:#7c3aed;border-color:#7c3aed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:8px 16px 40px;max-width:1100px;margin:auto}
+.card{background:#211838;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#33254f}
+.fallback{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(160deg,#4a2b6e,#14101f)}
+.body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.title{font-size:15px;line-height:1.45;flex:1}
+.meta{color:#b9a8d9;font-size:13px}.price{font-weight:700;color:#ffd166}
+.btn{border:0;border-radius:10px;padding:11px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.buy{background:#7c3aed;color:#fff}.prev{background:#33254f;color:#f3eefc}.free{background:#16a34a;color:#fff}
+dialog{border:0;border-radius:16px;background:#211838;color:#f3eefc;width:min(94vw,440px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+.num{font-size:20px;font-weight:700;letter-spacing:.5px}
+.copy{background:#33254f;color:#fff;border:0;border-radius:8px;padding:8px 14px}
+label.pay{display:flex;gap:8px;align-items:center;background:#2b1f47;border-radius:10px;padding:12px;margin:8px 0}
+input[type=file]{width:100%;margin:8px 0}
+progress{width:100%;height:14px}
+.note{color:#b9a8d9;font-size:14px;line-height:1.6}
+#status{font-size:14px;min-height:20px}
+footer{text-align:center;color:#8f7fb8;padding:20px;font-size:14px}
+</style></head><body>
+<header><h1>🎬 ဒရာမာ ဆိုင်</h1><p class="tag">မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ — Website က ဝယ်၊ Telegram Bot က ပို့ပေးမည်</p></header>
+<div class="bar" id="cats"></div>
+<div class="grid" id="grid"><p class="note">တင်နေပြီ…</p></div>
+<footer>ငွေလွှဲပြီး Screenshot တင်ပါ — စစ်ပြီးရင် Video တွေ Telegram Bot chat ထဲ ပို့ပေးပါမည်။</footer>
+
+<dialog id="checkout">
+<h3 id="coTitle" style="margin-top:0"></h3>
+<div class="row"><span>ပေးရမည့်ငွေ</span><span class="price" id="coTotal"></span></div>
+<label class="pay"><input type="radio" name="pay" value="KBZPay" checked> KBZPay</label>
+<label class="pay"><input type="radio" name="pay" value="WavePay"> WavePay</label>
+<div class="row"><span><span class="num" id="coNum"></span><br><span class="note" id="coName"></span></span>
+<button class="copy" id="copyNum">Copy</button></div>
+<div class="row"><span>Note မှာ ရေးရန်</span><span><b>Payment</b> <button class="copy" id="copyNote">Copy</button></span></div>
+<p class="note">၁) အထက်ပါ နံပါတ်သို့ ငွေလွှဲပါ (Note: Payment)<br>၂) ငွေလွှဲ Screenshot ကို အောက်မှာ တင်ပါ<br>၃) Done နှိပ်ပြီး Bot chat ဖွင့်ပါ — စစ်ပြီးရင် Video တွေ Bot က ပို့ပေးပါမည်</p>
+<label>ငွေလွှဲ Screenshot *<input type="file" id="shot" accept="image/*"></label>
+<img id="shotPrev" style="width:100%;border-radius:10px;display:none" alt="screenshot preview">
+<progress id="prog" value="0" max="100" style="display:none"></progress>
+<p id="status"></p>
+<button class="btn buy" id="doneBtn" style="width:100%">Done — အော်ဒါတင်မည်</button>
+<button class="btn prev" id="closeBtn" style="width:100%;margin-top:8px">ပိတ်မည်</button>
+</dialog>
+
+<script>
+var WORKER="https://drama-shop-order.thetphyo77790.workers.dev";
+var BOT="DramaEra_Bot";
+var PAY={KBZPay:{num:"09453967343",name:"Daw Zin Nwe Lin"},WavePay:{num:"09452295368",name:"Nay Htet Lin"}};
+var PREVIEW={"1":"relaxspace11122/37","2":"relaxspace11122/38","3":"relaxspace11122/36","4":"relaxspace11122/50","5":"relaxspace11122/62"};
+var EPS={"1":39,"2":54,"3":54,"4":25,"5":41};
+var FALLBACK=[
+{id:1,title:"တောသူမလေး ခွန်အားအပြည့်နဲ့ မိသားစုဆီ ပြန်လာပြီး အကုန်လုံးကို အံ့အားသင့်စေခဲ့တယ် (စ/ဆုံး)",price:1000,category:"လက်စားချေ",tier:"free"},
+{id:2,title:"လက်ထပ်ပြီး ၃ လ ကွာရှင်းမယ်ဆိုတဲ့ ခင်ပွန်းက နောက်ဆုံးမှာ မလွှတ်နိုင်တော့ဘူး (စ/ဆုံး)",price:2000,category:"အချစ်",tier:"premium"},
+{id:3,title:"အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး",price:2000,category:"အချစ်",tier:"premium"},
+{id:4,title:"နောက်ကွယ်က သူဌေးမလေး",price:2000,category:"အချစ်",tier:"premium"},
+{id:5,title:"အိတ်ကြီးထမ်းပြီး သူဌေးအိမ်ကို လက်ထပ်သွားတဲ့ တောသူမလေး",price:2000,category:"အချစ်",tier:"premium"}];
+var movies=FALLBACK, cat="အားလုံး", current=null, shotData="";
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n){return Number(n).toLocaleString("en-US")+" ကျပ်"}
+function renderCats(){
+  var cats=["အားလုံး"];movies.forEach(function(m){if(m.category&&cats.indexOf(m.category)<0)cats.push(m.category)});
+  document.getElementById("cats").innerHTML=cats.map(function(c){
+    return '<button class="chip'+(c===cat?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+"</button>"}).join("");
+}
+function render(){
+  renderCats();
+  var list=movies.filter(function(m){return cat==="အားလုံး"||m.category===cat});
+  document.getElementById("grid").innerHTML=list.map(function(m){
+    var free=m.tier==="free";
+    var poster=m.poster?'<img src="'+esc(m.poster)+'" alt="poster" loading="lazy">':'<div class="fallback">🎬</div>';
+    var prev=(!free&&PREVIEW[m.id])?'<a class="btn prev" target="_blank" rel="noopener" href="https://t.me/'+PREVIEW[m.id]+'">▶ အစမ်းကြည့်ရန်</a>':"";
+    var act=free?'<a class="btn free" target="_blank" rel="noopener" href="https://t.me/'+BOT+'?start=watch_'+m.id+'">အခမဲ့ ကြည့်ရန်</a>'
+      :'<button class="btn buy" data-buy="'+m.id+'">ဝယ်ရန်</button>';
+    return '<div class="card">'+poster+'<div class="body"><div class="title">'+esc(m.title)+'</div>'
+      +'<div class="meta">'+esc(m.category||"")+(EPS[m.id]?" · "+EPS[m.id]+" ပိုင်း":"")+'</div>'
+      +'<div class="price">'+(free?"Free · အခမဲ့":fmt(m.price))+"</div>"+prev+act+"</div></div>";
+  }).join("")||'<p class="note">ဇာတ်လမ်း မရှိပါ</p>';
+}
+document.addEventListener("click",function(e){
+  var c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;render();return}
+  var b=e.target.closest("[data-buy]");if(b)openCheckout(Number(b.dataset.buy));
+});
+fetch(WORKER+"/catalog",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+  if(d&&d.ok&&Array.isArray(d.movies)&&d.movies.length)movies=d.movies;render();
+}).catch(render);
+render();
+
+function payMethod(){return document.querySelector('input[name=pay]:checked').value}
+function syncPay(){var p=PAY[payMethod()];document.getElementById("coNum").textContent=p.num;document.getElementById("coName").textContent=p.name}
+document.querySelectorAll('input[name=pay]').forEach(function(r){r.addEventListener("change",syncPay)});
+function copyText(t,btn){navigator.clipboard&&navigator.clipboard.writeText(t);btn.textContent="ကူးပြီးပြီ ✓";setTimeout(function(){btn.textContent="Copy"},1500)}
+document.getElementById("copyNum").onclick=function(){copyText(PAY[payMethod()].num,this)};
+document.getElementById("copyNote").onclick=function(){copyText("Payment",this)};
+document.getElementById("closeBtn").onclick=function(){document.getElementById("checkout").close()};
+
+function openCheckout(id){
+  current=movies.find(function(m){return m.id===id});if(!current)return;
+  document.getElementById("coTitle").textContent=current.title;
+  document.getElementById("coTotal").textContent=fmt(current.price);
+  shotData="";document.getElementById("shot").value="";
+  document.getElementById("shotPrev").style.display="none";
+  document.getElementById("status").textContent="";
+  syncPay();document.getElementById("checkout").showModal();
+}
+/* Screenshot compress: max 1280px, JPEG q0.72 — ပုံသေးသွားလို့ upload မြန်တယ် */
+document.getElementById("shot").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  var st=document.getElementById("status");st.textContent="Screenshot ပြင်ဆင်နေပြီ…";
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){
+    var scale=Math.min(1,1280/Math.max(img.width,img.height));
+    var cv=document.createElement("canvas");
+    cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    shotData=cv.toDataURL("image/jpeg",0.72);
+    URL.revokeObjectURL(url);
+    var prev=document.getElementById("shotPrev");prev.src=shotData;prev.style.display="block";
+    st.textContent="Screenshot အသင့်ဖြစ်ပြီ ("+Math.round(shotData.length*3/4/1024)+" KB) ✓";
+  };
+  img.onerror=function(){st.textContent="ပုံ ဖတ်လို့ မရဘူး — တခြားပုံ ရွေးပါ"};
+  img.src=url;
+});
+function stamp(){var d=new Date(),p=function(n){return String(n).padStart(2,"0")};
+  return String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+function uploadOrder(payload,attempt){
+  return new Promise(function(resolve,reject){
+    var xhr=new XMLHttpRequest(),prog=document.getElementById("prog");
+    prog.style.display="block";prog.value=0;
+    xhr.open("POST",WORKER+"/submitWebOrder");
+    xhr.setRequestHeader("Content-Type","text/plain;charset=UTF-8");
+    xhr.timeout=60000;
+    xhr.upload.onprogress=function(e){if(e.lengthComputable)prog.value=Math.round(e.loaded/e.total*100)};
+    xhr.onload=function(){
+      if(xhr.status>=200&&xhr.status<300){prog.value=100;resolve()}
+      else if(attempt<3){document.getElementById("status").textContent="ပြန်တင်နေပြီ ("+(attempt+1)+"/3)…";setTimeout(function(){uploadOrder(payload,attempt+1).then(resolve,reject)},1200*attempt)}
+      else reject(new Error("upload "+xhr.status));
+    };
+    xhr.onerror=xhr.ontimeout=function(){
+      if(attempt<3){document.getElementById("status").textContent="ပြန်တင်နေပြီ ("+(attempt+1)+"/3)…";setTimeout(function(){uploadOrder(payload,attempt+1).then(resolve,reject)},1200*attempt)}
+      else reject(new Error("network"));
+    };
+    xhr.send(JSON.stringify(payload));
+  });
+}
+document.getElementById("doneBtn").onclick=function(){
+  if(!current)return;
+  var st=document.getElementById("status");
+  if(!shotData){st.textContent="ငွေလွှဲ Screenshot အရင် တင်ပေးပါ";return}
+  var btn=this;btn.disabled=true;btn.textContent="တင်နေပြီ…";
+  var s=stamp(),code="DE"+s,method=payMethod();
+  var startParam="order_"+current.id.toString(36)+"_"+current.price+"_"+(method==="WavePay"?"W":"K")+"_0000_"+s;
+  var payload={type:"web_order",code:code,start_param:startParam,total:current.price,payment:method,
+    items:[{id:current.id,title:current.title,price:current.price}],
+    screenshot_data_url:shotData,created_at:new Date().toISOString()};
+  uploadOrder(payload,1).then(function(){
+    st.textContent="အော်ဒါနဲ့ Screenshot ရောက်ပြီ ✓ Bot chat ဖွင့်နေပြီ…";
+    location.href="https://t.me/"+BOT+"?start="+startParam;
+  }).catch(function(){
+    btn.disabled=false;btn.textContent="Done — အော်ဒါတင်မည်";
+    st.innerHTML='Upload မရဘူး — <a style="color:#ffd166" href="https://t.me/'+BOT+"?start="+startParam+'">Bot chat ဖွင့်ပြီး</a> Screenshot ကို အဲဒီမှာ ပို့ပေးပါ';
+  });
+};
+</script></body></html>
