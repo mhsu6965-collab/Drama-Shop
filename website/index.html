@@ -174,6 +174,17 @@ var BOT="DramaEra_Bot";
 var PAY={KBZPay:{num:"09453967343",name:"Daw Zin Nwe Lin"},WavePay:{num:"09452295368",name:"Nay Htet Lin"}};
 var PREVIEW={"1":"relaxspace11122/37","2":"relaxspace11122/38","3":"relaxspace11122/36","4":"relaxspace11122/50","5":"relaxspace11122/62"};
 var EPS={"1":39,"2":54,"3":54,"4":25,"5":41};
+/* total runtime seconds (ffprobe sum of parts; movie 3 estimated, other agent's movie) */
+var DUR={"1":5831,"2":9742,"3":9000,"4":3812,"5":6482};
+var DUR_APPROX={"3":true};
+function myNum(n){return String(n).replace(/[0-9]/g,function(d){return "၀၁၂၃၄၅၆၇၈၉"[d]})}
+function durText(m){
+  var s=DUR[m.id];if(!s)return EPS[m.id]?myNum(EPS[m.id])+" ပိုင်း":"";
+  var h=Math.floor(s/3600),min=Math.round(s%3600/60);
+  if(min===60){h++;min=0}
+  var t=(h?myNum(h)+" နာရီ ":"")+myNum(min)+" မိနစ်"+(DUR_APPROX[m.id]?"ခန့်":"");
+  return "⏱ "+t+(EPS[m.id]?" · "+myNum(EPS[m.id])+" ပိုင်း":"");
+}
 var FALLBACK=[
 {id:1,title:"တောသူမလေး ခွန်အားအပြည့်နဲ့ မိသားစုဆီ ပြန်လာပြီး အကုန်လုံးကို အံ့အားသင့်စေခဲ့တယ် (စ/ဆုံး)",price:1000,category:"လက်စားချေ",tier:"free"},
 {id:2,title:"လက်ထပ်ပြီး ၃ လ ကွာရှင်းမယ်ဆိုတဲ့ ခင်ပွန်းက နောက်ဆုံးမှာ မလွှတ်နိုင်တော့ဘူး (စ/ဆုံး)",price:2000,category:"အချစ်",tier:"premium"},
@@ -186,7 +197,7 @@ function fmt(n){return Number(n).toLocaleString("en-US")+" ကျပ်"}
 function isFree(m){return m.tier==="free"}
 function metaHtml(m){
   return '<span class="match">'+(isFree(m)?"အခမဲ့":"Premium")+'</span>'
-    +(EPS[m.id]?'<span class="pill">'+EPS[m.id]+' ပိုင်း</span>':"")
+    +(durText(m)?'<span class="pill" style="border-color:#f5c518;color:#f5c518;font-weight:800">'+durText(m)+'</span>':"")
     +(m.category?'<span class="pill">'+esc(m.category)+'</span>':"")
     +'<span class="pill">မြန်မာစာတန်းထိုး</span>'
     +'<span class="price-tag">'+(isFree(m)?"Free":fmt(m.price))+'</span>';
@@ -224,8 +235,9 @@ function cardHtml(m,rank){
     +'<span class="tier '+(isFree(m)?"free":"premium")+'">'+(isFree(m)?"FREE":"PREMIUM")+'</span>'
     +'<span class="play-ic">▶</span></div>'
     +'<div class="card-body"><div class="card-title">'+esc(m.title)+'</div>'
-    +'<div class="card-meta"><span>'+esc(m.category||"")+(EPS[m.id]?" · "+EPS[m.id]+" ပိုင်း":"")+'</span>'
-    +'<span class="card-price'+(isFree(m)?" free":"")+'">'+(isFree(m)?"Free":fmt(m.price))+'</span></div></div></article>';
+    +'<div class="card-meta"><span style="color:#f5c518;font-weight:800">'+durText(m)+'</span>'
+    +'<span class="card-price'+(isFree(m)?" free":"")+'">'+(isFree(m)?"Free":fmt(m.price))+'</span></div>'
+    +'<div class="card-meta" style="margin-top:2px"><span>'+esc(m.category||"")+'</span></div></div></article>';
 }
 function rowHtml(title,sub,list,ranked){
   if(!list.length)return "";
