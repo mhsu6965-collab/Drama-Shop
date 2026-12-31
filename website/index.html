@@ -105,11 +105,29 @@ progress{width:100%;height:10px;accent-color:var(--red)}
 .empty{padding:60px 4vw;text-align:center;color:var(--muted)}
 .skel{flex:0 0 min(300px,74vw);aspect-ratio:16/11;border-radius:var(--radius);background:linear-gradient(100deg,#1a1a24 40%,#262633 50%,#1a1a24 60%);background-size:200% 100%;animation:sh 1.3s infinite}
 @keyframes sh{to{background-position:-200% 0}}
+/* cart */
+.navcart{margin-left:6px;background:rgba(0,0,0,.65);border:1px solid #555;color:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;white-space:nowrap}
+.navcart .cnt{background:var(--red);border-radius:999px;padding:1px 8px;margin-left:4px}
+.card-cart{width:100%;margin-top:10px;border:1px solid #444;background:var(--panel2);color:#fff;border-radius:9px;padding:10px;font-size:14px;font-weight:800}
+.card-cart.in{background:#12351c;border-color:var(--green);color:#9be7ae}
+.btn-cart.in{background:#12351c;color:#9be7ae}
+#cartBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:12px;background:#1d1d28;border:1px solid #444;border-radius:16px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.7)}
+#cartBar.on{display:flex}
+#cartBar .info{flex:1;font-size:15px;font-weight:800;line-height:1.5}
+#cartBar .info b{color:var(--gold)}
+.ci{display:flex;gap:12px;align-items:center;background:var(--panel2);border-radius:12px;padding:13px 15px;margin:10px 0}
+.ci .grow{flex:1;min-width:0}.ci .grow b{display:block;font-size:15px;line-height:1.5}
+.ci .amt{color:var(--gold);font-weight:900;white-space:nowrap}
+.rm{background:transparent;border:1px solid #664;color:#ff9aa5;border-radius:8px;padding:8px 11px;font-weight:800;white-space:nowrap}
+.cart-tools{display:flex;justify-content:space-between;align-items:center;margin:6px 0 2px;color:var(--muted);font-size:14px}
+.clear-btn{background:transparent;border:0;color:#ff9aa5;font-weight:800;font-size:14px;padding:6px}
+body.has-cart{padding-bottom:96px}
 </style></head><body>
 <nav id="nav">
   <a class="logo" href="#">DRAMA<span>ZONE</span></a>
   <div class="navlinks"><a href="#rows">ဇာတ်လမ်းများ</a><a href="#how">ဝယ်နည်း</a></div>
   <input class="search" id="search" type="search" placeholder="🔍 ရှာရန်">
+  <button class="navcart" id="navCart" type="button">🛒<span class="cnt" id="navCartCnt" style="display:none">0</span></button>
 </nav>
 
 <section class="hero" id="hero">
@@ -129,7 +147,7 @@ progress{width:100%;height:10px;accent-color:var(--red)}
 <section class="how" id="how">
   <h2>ဘယ်လိုဝယ်ရမလဲ</h2>
   <div class="steps">
-    <div class="step"><b>1</b><p>ကြိုက်တဲ့ ဇာတ်လမ်းကို ရွေးပြီး <strong style="color:#fff">ဝယ်ရန်</strong> နှိပ်ပါ။ အစမ်း အပိုင်း ၁၀ ပိုင်း အရင် ကြည့်လို့လည်း ရပါတယ်။</p></div>
+    <div class="step"><b>1</b><p>ကြိုက်တဲ့ ဇာတ်လမ်းကို <strong style="color:#fff">🛒 ခြင်းထဲထည့်</strong>ပြီး တစ်ခါတည်း စုဝယ်နိုင်ပါတယ် (သို့) <strong style="color:#fff">ဝယ်ရန်</strong> နှိပ်ပြီး တစ်ကားချင်း ဝယ်နိုင်ပါတယ်။ အစမ်း အပိုင်း ၁၀ ပိုင်း အရင် ကြည့်လို့လည်း ရပါတယ်။</p></div>
     <div class="step"><b>2</b><p>KBZPay / WavePay နံပါတ်သို့ ငွေလွှဲပါ။ Note မှာ <strong style="color:#fff">Payment</strong> လို့ ရေးပါ။</p></div>
     <div class="step"><b>3</b><p>ငွေလွှဲ Screenshot ကို Website မှာပဲ တင်ပြီး Done နှိပ်ပါ။ စစ်ပြီးရင် အပိုင်းအကုန် Telegram Bot chat ထဲ ပို့ပေးပါမည်။</p></div>
   </div>
@@ -148,9 +166,22 @@ progress{width:100%;height:10px;accent-color:var(--red)}
   </div>
 </div></dialog>
 
+<div id="cartBar"><div class="info" id="cartBarInfo"></div>
+<button class="btn btn-red" id="cartBarBtn" type="button">ခြင်းတောင်း ကြည့်ရန်</button></div>
+
+<dialog id="cartDlg"><div class="sheet co">
+  <button class="x" data-close="cartDlg" style="position:absolute">✕</button>
+  <h3>🛒 ခြင်းတောင်း</h3>
+  <div id="cartItems"></div>
+  <div class="total-row"><span>စုစုပေါင်း</span><b id="cartTotal"></b></div>
+  <button class="btn btn-red wide" id="cartCheckoutBtn">ဝယ်ရန် — Checkout</button>
+  <button class="btn btn-glass wide" data-close="cartDlg">ဆက်ရွေးမည်</button>
+</div></dialog>
+
 <dialog id="checkout"><div class="sheet co">
   <button class="x" data-close="checkout" style="position:absolute">✕</button>
   <h3 id="coTitle"></h3>
+  <div id="coItems"></div>
   <div class="total-row"><span>ပေးရမည့်ငွေ</span><b id="coTotal"></b></div>
   <div class="pay-grid">
     <label class="pay"><input type="radio" name="pay" value="KBZPay" checked> KBZPay</label>
@@ -189,12 +220,52 @@ var FALLBACK=[
 {id:1,title:"တောသူမလေး ခွန်အားအပြည့်နဲ့ မိသားစုဆီ ပြန်လာပြီး အကုန်လုံးကို အံ့အားသင့်စေခဲ့တယ် (စ/ဆုံး)",price:1000,category:"လက်စားချေ",tier:"free"},
 {id:2,title:"လက်ထပ်ပြီး ၃ လ ကွာရှင်းမယ်ဆိုတဲ့ ခင်ပွန်းက နောက်ဆုံးမှာ မလွှတ်နိုင်တော့ဘူး (စ/ဆုံး)",price:2000,category:"အချစ်",tier:"premium"},
 {id:3,title:"အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး",price:2000,category:"အချစ်",tier:"premium"},
-{id:4,title:"နောက်ကွယ်က သူဌေးမလေး",price:2000,category:"အချစ်",tier:"premium"},
-{id:5,title:"အိတ်ကြီးထမ်းပြီး သူဌေးအိမ်ကို လက်ထပ်သွားတဲ့ တောသူမလေး",price:2000,category:"အချစ်",tier:"premium"}];
+{id:4,title:"နောက်ကွယ်က သူဌေးမလေး",price:1500,category:"အချစ်",tier:"premium"},
+{id:5,title:"အိတ်ကြီးထမ်းပြီး သူဌေးအိမ်ကို လက်ထပ်သွားတဲ့ တောသူမလေး",price:1500,category:"အချစ်",tier:"premium"}];
 var movies=FALLBACK, cat="အားလုံး", query="", current=null, shotData="", heroIdx=0, heroTimer=null;
+var cart={}, checkoutItems=[], checkoutFromCart=false;
+try{cart=JSON.parse(localStorage.getItem("dramaWebCartV1")||"{}")||{}}catch(e){cart={}}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmt(n){return Number(n).toLocaleString("en-US")+" ကျပ်"}
 function isFree(m){return m.tier==="free"}
+function byId(id){return movies.find(function(m){return m.id===Number(id)})}
+function cartMovies(){return Object.keys(cart).map(byId).filter(function(m){return m&&!isFree(m)})}
+function cartTotal(){return cartMovies().reduce(function(s,m){return s+Number(m.price||0)},0)}
+function saveCart(){try{localStorage.setItem("dramaWebCartV1",JSON.stringify(cart))}catch(e){}}
+function pruneCart(){var keep={};cartMovies().forEach(function(m){keep[m.id]=1});cart=keep;saveCart()}
+function cartBtnHtml(m,cls){
+  if(isFree(m))return "";
+  var inC=!!cart[m.id];
+  return '<button class="'+cls+(inC?" in":"")+'" data-cart="'+m.id+'">'+(inC?"🛒 ထည့်ပြီးပြီ ✓":"🛒 ထည့်ရန်")+'</button>';
+}
+function renderCart(){
+  var list=cartMovies(),n=list.length,total=cartTotal();
+  var bar=document.getElementById("cartBar");
+  bar.classList.toggle("on",n>0);
+  document.body.classList.toggle("has-cart",n>0);
+  document.getElementById("cartBarInfo").innerHTML="🛒 ဇာတ်လမ်း "+myNum(n)+" ကား<br><b>"+fmt(total)+"</b>";
+  var cnt=document.getElementById("navCartCnt");
+  cnt.style.display=n?"":"none";cnt.textContent=n;
+  document.getElementById("cartItems").innerHTML=n
+    ?'<div class="cart-tools"><span>ဇာတ်လမ်း '+myNum(n)+' ကား</span><button class="clear-btn" id="clearCartBtn" type="button">အားလုံး ရှင်းမည်</button></div>'
+      +list.map(function(m){
+        return '<div class="ci"><div class="grow"><b>'+esc(m.title)+'</b><span class="note">'+durText(m)+'</span></div>'
+          +'<span class="amt">'+fmt(m.price)+'</span>'
+          +'<button class="rm" data-rm="'+m.id+'" type="button">ဖယ်မည်</button></div>'}).join("")
+    :'<p class="note" style="padding:14px 0">ခြင်းတောင်း ဗလာဖြစ်နေပါတယ် — ကြိုက်တဲ့ Premium ဇာတ်လမ်းကို 🛒 ထည့်ရန် နှိပ်ပြီး ထည့်လိုက်ပါ။</p>';
+  document.getElementById("cartTotal").textContent=fmt(total);
+  document.getElementById("cartCheckoutBtn").disabled=!n;
+  var cb=document.getElementById("clearCartBtn");
+  if(cb)cb.onclick=function(){cart={};saveCart();render();};
+}
+function toggleCart(id){
+  var m=byId(id);if(!m||isFree(m))return;
+  if(cart[m.id])delete cart[m.id];else cart[m.id]=1;
+  saveCart();render();
+  var d=document.getElementById("detail");
+  if(d.open)openDetail(m.id);
+}
+function openCart(){renderCart();var d=document.getElementById("cartDlg");if(!d.open)d.showModal()}
 function metaHtml(m){
   return '<span class="match">'+(isFree(m)?"အခမဲ့":"Premium")+'</span>'
     +(durText(m)?'<span class="pill" style="border-color:#f5c518;color:#f5c518;font-weight:800">'+durText(m)+'</span>':"")
@@ -206,7 +277,7 @@ function actionBtns(m,big){
   var prev=(!isFree(m)&&PREVIEW[m.id])?'<a class="btn btn-play" target="_blank" rel="noopener" href="https://t.me/'+PREVIEW[m.id]+'">▶ အစမ်းကြည့်ရန်</a>':"";
   var act=isFree(m)
     ?'<a class="btn btn-play" target="_blank" rel="noopener" href="https://t.me/'+BOT+'?start=watch_'+m.id+'">▶ အခမဲ့ ကြည့်ရန်</a>'
-    :'<button class="btn btn-red" data-buy="'+m.id+'">ဝယ်ရန် · '+fmt(m.price)+'</button>';
+    :'<button class="btn btn-red" data-buy="'+m.id+'">ဝယ်ရန် · '+fmt(m.price)+'</button>'+cartBtnHtml(m,"btn btn-glass btn-cart");
   return prev+act+(big?'<button class="btn btn-glass" data-detail="'+m.id+'">ⓘ အသေးစိတ်</button>':"");
 }
 /* hero rotation over newest first */
@@ -237,7 +308,8 @@ function cardHtml(m,rank){
     +'<div class="card-body"><div class="card-title">'+esc(m.title)+'</div>'
     +'<div class="card-meta"><span style="color:#f5c518;font-weight:800">'+durText(m)+'</span>'
     +'<span class="card-price'+(isFree(m)?" free":"")+'">'+(isFree(m)?"Free":fmt(m.price))+'</span></div>'
-    +'<div class="card-meta" style="margin-top:2px"><span>'+esc(m.category||"")+'</span></div></div></article>';
+    +'<div class="card-meta" style="margin-top:2px"><span>'+esc(m.category||"")+'</span></div>'
+    +cartBtnHtml(m,"card-cart")+'</div></article>';
 }
 function rowHtml(title,sub,list,ranked){
   if(!list.length)return "";
@@ -265,12 +337,12 @@ function render(){
     html+=rowHtml("ဇာတ်လမ်းအားလုံး","ALL MOVIES",list,false);
   }
   document.getElementById("rows").innerHTML=html||'<div class="empty">ဇာတ်လမ်း မတွေ့ပါ</div>';
-  renderHero();
+  renderHero();renderCart();
 }
 document.getElementById("rows").innerHTML='<section class="row-sec"><div class="rail"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></section>';
 render();startHero();
 fetch(WORKER+"/catalog",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
-  if(d&&d.ok&&Array.isArray(d.movies)&&d.movies.length)movies=d.movies;render();
+  if(d&&d.ok&&Array.isArray(d.movies)&&d.movies.length)movies=d.movies;pruneCart();render();
 }).catch(function(){render()});
 
 document.getElementById("search").addEventListener("input",function(){
@@ -293,9 +365,18 @@ document.addEventListener("click",function(e){
   var c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;render();return}
   var h=e.target.closest("[data-hero]");if(h){heroIdx=Number(h.dataset.hero);renderHero();startHero();return}
   var cl=e.target.closest("[data-close]");if(cl){document.getElementById(cl.dataset.close).close();return}
+  var cb2=e.target.closest("[data-cart]");if(cb2){e.preventDefault();toggleCart(Number(cb2.dataset.cart));return}
+  var rm=e.target.closest("[data-rm]");if(rm){delete cart[rm.dataset.rm];saveCart();render();return}
   var b=e.target.closest("[data-buy]");if(b){var d=document.getElementById("detail");if(d.open)d.close();openCheckout(Number(b.dataset.buy));return}
   var dt=e.target.closest("[data-detail]");if(dt)openDetail(Number(dt.dataset.detail));
 });
+document.getElementById("navCart").onclick=openCart;
+document.getElementById("cartBarBtn").onclick=openCart;
+document.getElementById("cartCheckoutBtn").onclick=function(){
+  var list=cartMovies();if(!list.length)return;
+  document.getElementById("cartDlg").close();
+  openCheckoutItems(list,true);
+};
 document.querySelectorAll("dialog").forEach(function(d){
   d.addEventListener("click",function(e){if(e.target===d)d.close()});
 });
@@ -309,9 +390,21 @@ document.getElementById("copyNum").onclick=function(){copyText(PAY[payMethod()].
 document.getElementById("copyNote").onclick=function(){copyText("Payment",this)};
 
 function openCheckout(id){
-  current=movies.find(function(m){return m.id===id});if(!current)return;
-  document.getElementById("coTitle").textContent=current.title;
-  document.getElementById("coTotal").textContent=fmt(current.price);
+  var m=byId(id);if(!m||isFree(m))return;
+  openCheckoutItems([m],false);
+}
+function openCheckoutItems(list,fromCart){
+  checkoutItems=list.filter(function(m){return m&&!isFree(m)});
+  if(!checkoutItems.length)return;
+  checkoutFromCart=!!fromCart;
+  current=checkoutItems[0];
+  var total=checkoutItems.reduce(function(s,m){return s+Number(m.price||0)},0);
+  document.getElementById("coTitle").textContent=checkoutItems.length===1
+    ?checkoutItems[0].title:"ဇာတ်လမ်း "+myNum(checkoutItems.length)+" ကား ဝယ်ရန်";
+  document.getElementById("coItems").innerHTML=checkoutItems.map(function(m){
+    return '<div class="ci"><div class="grow"><b>'+esc(m.title)+'</b><span class="note">'+durText(m)+'</span></div>'
+      +'<span class="amt">'+fmt(m.price)+'</span></div>'}).join("");
+  document.getElementById("coTotal").textContent=fmt(total);
   shotData="";document.getElementById("shot").value="";
   document.getElementById("shotPrev").style.display="none";
   document.getElementById("uploadBox").firstChild.textContent="📸 ငွေလွှဲ Screenshot တင်ရန် နှိပ်ပါ";
@@ -361,16 +454,19 @@ function uploadOrder(payload,attempt){
   });
 }
 document.getElementById("doneBtn").onclick=function(){
-  if(!current)return;
+  if(!checkoutItems.length)return;
   var st=document.getElementById("status");
   if(!shotData){st.textContent="ငွေလွှဲ Screenshot အရင် တင်ပေးပါ";return}
   var btn=this;btn.disabled=true;btn.textContent="တင်နေပြီ…";
   var s=stamp(),code="DE"+s,method=payMethod();
-  var startParam="order_"+current.id.toString(36)+"_"+current.price+"_"+(method==="WavePay"?"W":"K")+"_0000_"+s;
-  var payload={type:"web_order",code:code,start_param:startParam,total:current.price,payment:method,
-    items:[{id:current.id,title:current.title,price:current.price}],
+  var total=checkoutItems.reduce(function(sum,m){return sum+Number(m.price||0)},0);
+  var ids=checkoutItems.map(function(m){return Number(m.id).toString(36)}).join("-");
+  var startParam="order_"+ids+"_"+total+"_"+(method==="WavePay"?"W":"K")+"_0000_"+s;
+  var payload={type:"web_order",code:code,start_param:startParam,total:total,payment:method,
+    items:checkoutItems.map(function(m){return{id:m.id,title:m.title,price:m.price}}),
     screenshot_data_url:shotData,created_at:new Date().toISOString()};
   uploadOrder(payload,1).then(function(){
+    if(checkoutFromCart){cart={};saveCart();render();}
     st.textContent="အော်ဒါနဲ့ Screenshot ရောက်ပြီ ✓ Bot chat ဖွင့်နေပြီ…";
     location.href="https://t.me/"+BOT+"?start="+startParam;
   }).catch(function(){
