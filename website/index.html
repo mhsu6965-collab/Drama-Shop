@@ -199,6 +199,7 @@ body.has-cart{padding-bottom:96px}
   <button class="btn btn-glass wide" data-close="checkout">ပိတ်မည်</button>
 </div></dialog>
 
+<script src="../posters.js"></script>
 <script>
 var WORKER="https://drama-shop-order.thetphyo77790.workers.dev";
 var BOT="DramaEra_Bot";
@@ -222,6 +223,7 @@ var FALLBACK=[
 {id:3,title:"အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး",price:2000,category:"အချစ်",tier:"premium"},
 {id:4,title:"နောက်ကွယ်က သူဌေးမလေး",price:1500,category:"အချစ်",tier:"premium"},
 {id:5,title:"အိတ်ကြီးထမ်းပြီး သူဌေးအိမ်ကို လက်ထပ်သွားတဲ့ တောသူမလေး",price:1500,category:"အချစ်",tier:"premium"}];
+FALLBACK.forEach(function(m){if(window.DRAMA_POSTERS&&DRAMA_POSTERS[m.id])m.poster=DRAMA_POSTERS[m.id]});
 var movies=FALLBACK, cat="အားလုံး", query="", current=null, shotData="", heroIdx=0, heroTimer=null;
 var cart={}, checkoutItems=[], checkoutFromCart=false;
 try{cart=JSON.parse(localStorage.getItem("dramaWebCartV1")||"{}")||{}}catch(e){cart={}}
@@ -342,7 +344,7 @@ function render(){
 document.getElementById("rows").innerHTML='<section class="row-sec"><div class="rail"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></section>';
 render();startHero();
 fetch(WORKER+"/catalog",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
-  if(d&&d.ok&&Array.isArray(d.movies)&&d.movies.length)movies=d.movies;pruneCart();render();
+  if(d&&d.ok&&Array.isArray(d.movies)&&d.movies.length){movies=d.movies;movies.forEach(function(m){if(window.DRAMA_POSTERS&&DRAMA_POSTERS[m.id])m.poster=DRAMA_POSTERS[m.id]});}pruneCart();render();
 }).catch(function(){render()});
 
 document.getElementById("search").addEventListener("input",function(){
