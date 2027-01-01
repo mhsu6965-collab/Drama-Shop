@@ -16,7 +16,7 @@
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20261231-172733-8ef5a1";
+var BUILD_ID = "20270101-075540-posters";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -81,6 +81,7 @@ document.addEventListener("visibilitychange", function(){
 <link rel="icon" href="data:,">
 <title>ဒရာမာ ဆိုင် — Telegram Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="posters.js"></script>
 <style>
 :root{
   color-scheme:light dark;
@@ -1042,19 +1043,19 @@ var POSTER_2 = "data:image/webp;base64,UklGRrxIAQBXRUJQVlA4ILBIAQCQxwSdASrAAxwCP
 var SAMPLE = [
   { id:1, title:"တောသူမလေး ခွန်အားအပြည့်နဲ့ မိသားစုဆီ ပြန်လာပြီး အကုန်လုံးကို အံ့အားသင့်စေခဲ့တယ် (စ/ဆုံး)",
     category:"လက်စားချေ", categories:["လက်စားချေ"], episodes:39, price:1000, oldPrice:0, tier:"free",
-    color:"#7a2e12", poster:POSTER_1, featured:true, badge:"", desc:"" },
+    color:"#7a2e12", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["1"]:""), featured:true, badge:"", desc:"" },
   { id:2, title:"လက်ထပ်ပြီး ၃ လ ကွာရှင်းမယ်ဆိုတဲ့ ခင်ပွန်းက နောက်ဆုံးမှာ မလွှတ်နိုင်တော့ဘူး (စ/ဆုံး)",
     category:"အချစ်", categories:["အချစ်"], episodes:54, price:2000, oldPrice:0, tier:"premium",
-    color:"#5b2333", poster:POSTER_2, featured:true, badge:"", desc:"" },
+    color:"#5b2333", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["2"]:""), featured:true, badge:"", desc:"" },
   { id:3, title:"အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး",
     category:"အချစ်", categories:["အချစ်"], episodes:54, price:2000, oldPrice:0, tier:"premium",
-    color:"#23304d", poster:"", featured:true, badge:"", desc:"" },
+    color:"#23304d", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["3"]:""), featured:true, badge:"", desc:"" },
   { id:4, title:"နောက်ကွယ်က သူဌေးမလေး",
     category:"အချစ်", categories:["အချစ်"], episodes:25, price:1500, oldPrice:0, tier:"premium",
-    color:"#3d2b4d", poster:"", featured:true, badge:"", desc:"" },
+    color:"#3d2b4d", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["4"]:""), featured:true, badge:"", desc:"" },
   { id:5, title:"အိတ်ကြီးထမ်းပြီး သူဌေးအိမ်ကို လက်ထပ်သွားတဲ့ တောသူမလေး",
     category:"အချစ်", categories:["အချစ်"], episodes:41, price:1500, oldPrice:0, tier:"premium",
-    color:"#2b4d3d", poster:"", featured:true, badge:"", desc:"" }
+    color:"#2b4d3d", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["5"]:""), featured:true, badge:"", desc:"" }
 ];
 var DEFAULT_SETTINGS = {
   shopName:"ဒရာမာ ဆိုင်", tagline:"မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ",
@@ -2732,6 +2733,7 @@ function clearPendingCatalogSync(){
    ယူတယ်။ poster မပါရင်/မှားနေရင် ရှိပြီးသား poster ကို မဖျက်ဘူး —
    poster field မပါတဲ့ catalog အဟောင်းနဲ့လည်း အလုပ်လုပ်တယ်။ */
 function catalogPoster(m){
+  if(window.DRAMA_POSTERS && DRAMA_POSTERS[m.id]) return DRAMA_POSTERS[m.id];
   var poster = m.poster || m.poster_data_url || m.posterDataUrl || "";
   if(typeof poster !== "string" || poster.length > 8000000) return "";
   if(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(poster)) return poster;
