@@ -16,7 +16,7 @@
 <script>
 (function(){
 "use strict";
-var BUILD_ID = "20270101-075540-posters";
+var BUILD_ID = "20270102-203400-movie7";
 var ATTEMPT_KEY = "dramaShopAutoUpdateAttempted";
 var checking = false, lastCheck = 0;
 function basePath(){
@@ -1055,7 +1055,10 @@ var SAMPLE = [
     color:"#3d2b4d", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["4"]:""), featured:true, badge:"", desc:"" },
   { id:5, title:"အိတ်ကြီးထမ်းပြီး သူဌေးအိမ်ကို လက်ထပ်သွားတဲ့ တောသူမလေး",
     category:"အချစ်", categories:["အချစ်"], episodes:41, price:1500, oldPrice:0, tier:"premium",
-    color:"#2b4d3d", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["5"]:""), featured:true, badge:"", desc:"" }
+    color:"#2b4d3d", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["5"]:""), featured:true, badge:"", desc:"" },
+  { id:6, title:"လက်ဖက်ခူးရင်း ကယ်ခဲ့သူက CEO သူဌေး ဖြစ်နေတယ်",
+    category:"အချစ်", categories:["အချစ်"], episodes:50, price:2000, oldPrice:0, tier:"premium",
+    color:"#3d2b4d", poster:(window.DRAMA_POSTERS?DRAMA_POSTERS["6"]:""), featured:true, badge:"", desc:"" }
 ];
 var DEFAULT_SETTINGS = {
   shopName:"ဒရာမာ ဆိုင်", tagline:"မြန်မာစာတန်းထိုး ဇာတ်လမ်းများ",
@@ -1717,7 +1720,7 @@ var PREVIEW_CHANNEL = "relaxspace11122";   /* ပထမ ၁၀ ပိုင်�
    တစ်� post တည်းမှာ စီထားတဲ့နေရာကို တန်းဖွင့်ပေးတယ်။
    movie 3 «အေးစက်တဲ့ CEO ရဲ့ စာချုပ်ဇနီး» → https://t.me/relaxspace11122/36
    ဒီမှာ မပါတဲ့ Premium ကားတွေက channel မျက်နှာပြင်ကိုပဲ ဖွင့်တယ်။ */
-var PREVIEW_POSTS = { "1": "relaxspace11122/37", "2": "relaxspace11122/38", "3": "relaxspace11122/36", "4": "relaxspace11122/50", "5": "relaxspace11122/62" };
+var PREVIEW_POSTS = { "1": "relaxspace11122/37", "2": "relaxspace11122/38", "3": "relaxspace11122/36", "4": "relaxspace11122/50", "5": "relaxspace11122/62", "6": "relaxspace11122/74", "7": "relaxspace11122/98" };
 function previewPathFor(id){
   var p = byId(id);
   var raw = (p && (p.previewUrl || p.previewPath)) || PREVIEW_POSTS[String(id)] || "";
